@@ -22,7 +22,7 @@
 **What you have:**
 
 - `course.returns.model_features`, the week's feature table in Unity Catalog, where Databricks keeps the course's tables: 1,000 returns, made up by the course.
-- Your own schema, `course.learner_NN`, from week 3.
+- Your own schema, `course.learner_NN`, from week 3. If you have none, cell 1 makes it.
 - The trainer's example, shown before this exercise: two features recorded, and the same count and flag cells on `withholding_amt`.
 - `check.py`, beside this notebook. Cell 5 runs it. It reads the two tables you write.
 
@@ -32,14 +32,18 @@
 
 Why: cells 3 and 4 write two tables in your own schema.
 
-In cell 1, type the end of your schema's name in place of `NN`: the part after `learner_`, such as `07` or `ctv`. To find it: in the Databricks sidebar, select Catalog, then open `course`. Your schema is the `learner_` schema you made in week 3. If you cannot tell which one, ask the trainer. Run cell 1. You should see `Your tables go in course.learner_07`, with your own schema's name.
+In cell 1, type the end of your schema's name in place of `NN`: the part after `learner_`, such as `07` or `ctv`. To find it: in the Databricks sidebar, select Catalog, then open `course`. Your schema is the `learner_` schema you made in week 3. If you cannot tell which one, ask the trainer. If you have none, type your own learner number: cell 1 makes the schema. Run cell 1. You should see `Your tables go in course.learner_07`, with your own schema's name.
 
 Notebook cell 1:
 
 ```python
 # 1. Your schema, where your tables go. Type the part of its name after learner_ in place of NN.
 schema = "course.learner_NN"
-print("Your tables go in", schema)
+if schema.endswith("_NN"):
+    print("Type the part of your schema's name after learner_ in place of NN, then run this cell again.")
+else:
+    spark.sql(f"CREATE SCHEMA IF NOT EXISTS {schema}")  # makes your schema if you have none yet; otherwise it does nothing
+    print("Your tables go in", schema)
 ```
 
 ### Step 2. Count the empty amounts

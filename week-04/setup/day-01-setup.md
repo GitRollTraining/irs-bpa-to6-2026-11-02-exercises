@@ -24,7 +24,7 @@ For the trainer. Every exercise of week 4, Monday to Friday, reads the same five
    ALTER TABLE course.returns.model_test OWNER TO `training-admins`;
    ```
 
-5. **Check each learner's schema.** Exercise 3 on Monday writes two tables in the learner's own schema, `course.learner_NN`, which each learner made in week 3 (`week-03/setup/day-03-setup.md`): `features_flagged` and `model_feature_record`. A learner who has no schema yet makes it as week 3's exercise 1 did; tell each learner their number again.
+5. **Check each learner's schema.** Exercise 3 on Monday writes two tables in the learner's own schema, `course.learner_NN`, which each learner made in week 3 (`week-03/setup/day-03-setup.md`): `features_flagged` and `model_feature_record`. A learner who has no schema yet gets one from exercise 3's cell 1, which makes it from the number they type; tell each learner their number again.
 
 ## The tables
 
