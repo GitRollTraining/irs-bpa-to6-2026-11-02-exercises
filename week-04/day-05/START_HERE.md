@@ -31,8 +31,10 @@ is relative to that folder.
    fork's HTTPS URL, select GitHub and create the folder. Check its branch is `main`. This is a
    second Git folder beside your Git folder of the course: do the Challenge only in this one.
 4. Open `week-04/day-05/notebook.py` in that folder and select the compute named in Classroom.
-   Run the pinned `%pip install` cell, run the next cell (`dbutils.library.restartPython()`),
-   then run the setup cell. It names the input tables, your MLflow experiment and your own output schema (only if
+   Use the assigned serverless Python 3.12 environment. Run the runtime check first. If it
+   reports a different Python, select the assigned environment or ask the trainer for access.
+   Run `%pip install shap==0.49.1`, then `dbutils.library.restartPython()`, then the setup cell.
+   Keep the Spark and MLflow packages supplied by that environment. The setup cell names the input tables, your MLflow experiment and your own output schema (only if
    you save tables).
 
 ## 2. Try the connection (ungraded)

@@ -3,11 +3,17 @@
 # MAGIC # The Harbor group's list
 # MAGIC Follow CHALLENGE.md. These headings are a starting point; implement and check each stage yourself.
 # MAGIC
-# MAGIC Run the cell below first, each time you connect: it installs SHAP, which heading 5 uses. The next cell restarts
-# MAGIC Python. Run these cells before setup.
+# MAGIC Use the assigned serverless Python 3.12 environment. It supplies Spark, MLflow and scikit-learn.
+# MAGIC Check the runtime, install SHAP, then restart Python before setup.
 
 # COMMAND ----------
-# MAGIC %pip install shap==0.46.0 scikit-learn==1.5.2 mlflow-skinny==2.19.0 typing-extensions==4.15.0 pydantic==2.10.6
+import sys
+
+if sys.version_info[:2] != (3, 12):
+    raise RuntimeError(f"Select the assigned serverless Python 3.12 environment, then rerun. Current: {sys.version}")
+
+# COMMAND ----------
+# MAGIC %pip install shap==0.49.1
 
 # COMMAND ----------
 dbutils.library.restartPython()
