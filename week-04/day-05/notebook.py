@@ -105,22 +105,46 @@ except ImportError:
                       "run the setup cell and your cells again, then this one.")
 
 
-def pushes(model, X_train: pd.DataFrame, X_return: pd.DataFrame) -> pd.DataFrame:
+def pushes(model, X_train: pd.DataFrame, X_return: pd.DataFrame, *, change_label=None) -> pd.DataFrame:
     """How far each feature moved X_return's output from that of a return with average values.
 
     model: a fitted LogisticRegression or DecisionTreeClassifier, or a Pipeline ending in one.
-    X_train: the training rows, the features the model learned from. X_return: one row, the same columns.
+    X_train: the training features. X_return: one row with the same columns in the same order.
+    A pipeline must preserve the feature names and order (for example, a StandardScaler).
+    For a different label encoding, pass the fitted class that means change as change_label.
     """
+    if len(X_return) != 1 or not X_return.columns.equals(X_train.columns):
+        raise ValueError("Supply one return with the training features in the same order.")
     steps = getattr(model, "steps", None)
     estimator = steps[-1][1] if steps else model
-    background = model[:-1].transform(X_train) if steps else X_train
-    row = model[:-1].transform(X_return) if steps else X_return
+    classes = list(estimator.classes_)
+    if change_label is None:
+        change_label = "change" if "change" in classes else 1
+    if len(classes) != 2 or change_label not in classes:
+        raise ValueError("Supply a binary classifier and set change_label to the class that means change.")
+    change_index = classes.index(change_label)
+
+    background, row = X_train, X_return
+    if steps and len(steps) > 1:
+        preprocessing = model[:-1]
+        if (not hasattr(preprocessing, "get_feature_names_out")
+                or list(preprocessing.get_feature_names_out()) != list(X_train.columns)):
+            raise ValueError("For transformed features, call pushes with the final estimator and the "
+                             "transformed training and return DataFrames, labelled with their output features.")
+        background = preprocessing.transform(X_train)
+        row = preprocessing.transform(X_return)
+
     if hasattr(estimator, "coef_"):
+        # Binary logistic coefficients explain classes_[1]; the other class has opposite log-odds.
         values, unit = shap.LinearExplainer(estimator, background).shap_values(row), "log-odds"
+        if change_index == 0:
+            values = -values
     else:
         values, unit = shap.TreeExplainer(estimator, background).shap_values(row), "score"
-    values = values[1] if isinstance(values, list) else values  # the class "change", where SHAP splits by class
-    values = values[..., 1] if getattr(values, "ndim", 2) == 3 else values
+        if isinstance(values, list):
+            values = values[change_index]
+        else:
+            values = values[..., change_index]
     table = pd.DataFrame({"feature": list(X_train.columns), "value": X_return.iloc[0].tolist(),
                           "push": [round(float(v), 3) for v in values[0]]})
     print(f"Pushes in {unit}, largest first. A push is evidence of what moved the score, never a finding.")

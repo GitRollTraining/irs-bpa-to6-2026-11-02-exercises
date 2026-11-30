@@ -47,6 +47,8 @@ class StarterTests(unittest.TestCase):
         self.assertNotIn("both go on the list", text)
         report = " ".join((ROOT / "SUBMISSION.md").read_text(encoding="utf-8").split())
         self.assertIn("how the group chooses between them so that the list holds no more than the capacity", report)
+        self.assertIn("Calculate that threshold even if you use a stricter cutoff", text)
+        self.assertIn("use numbers from the 2023 results", report)
         self.assertNotIn("both go on the list", report)
 
 

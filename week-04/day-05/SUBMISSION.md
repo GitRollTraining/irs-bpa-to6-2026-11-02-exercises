@@ -28,7 +28,9 @@ Your sentence on which error costs more for this group, and why. For each candid
 returns: the four counts, precision and recall. The candidate and threshold you chose and how
 your sentence decided them; the group's capacity; whether returns share the score at the cut, and
 how the group chooses between them so that the list holds no more than the capacity. The 2024
-list: how many returns, and where it is.
+list: how many returns, and where it is. Give the capacity threshold for each year's eligible
+batch. If you select fewer than capacity, report your stricter cutoff and use numbers from the 2023 results
+to explain why a shorter list serves the group (for example, compare the errors at both cutoffs).
 
 ## Why a return is on the list
 

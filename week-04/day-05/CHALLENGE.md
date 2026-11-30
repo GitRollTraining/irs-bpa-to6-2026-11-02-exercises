@@ -78,9 +78,11 @@ These are the group's, not engineering choices. How you meet them is yours.
 7. **The list is read from the group's capacity: 4 returns for every 100 scored.** Count the
    hundreds on the returns the list is read from: when you judge a candidate on 2023, the 2023
    returns that have a closed result; when you give the group its list, the 2024 returns. For
-   example, on 500 scored returns the threshold is the score of the 20th return. The list never holds more
-   returns than the capacity: when returns share the score at the cut, you break the tie, and you
-   write down how the group chooses between them.
+   example, on 500 scored returns the capacity threshold is the score of the 20th return. Calculate
+   that threshold even if you use a stricter cutoff. A shorter list is acceptable when you show,
+   using the 2023 results, how the stricter cutoff changes the errors that matter to the group.
+   The list never holds more returns than the capacity: when returns share the score at the cut,
+   you break the tie, and you write down how the group chooses between them.
 8. **Nothing you write makes a finding about a taxpayer.** The explanation says what moved a score.
 
 ## What the group asks of you
