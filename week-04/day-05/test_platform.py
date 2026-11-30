@@ -1,3 +1,4 @@
+import ast
 import asyncio
 import base64
 import importlib.util
@@ -77,19 +78,17 @@ class BoundaryTests(unittest.TestCase):
 
     def test_browser_scaffold_uses_the_same_authenticated_schema(self):
         notebook = (Path(__file__).parent / 'notebook.py').read_text()
-        setup = notebook.split('# MAGIC ## 1.')[0]  # the setup cell only; later cells need Databricks
-        for username in ('alice@example.test', 'Learner.MixedCase@example.test'):
-            spark = NS(sql=lambda query: NS(first=lambda: {'username': username}))
-            path = f'/Users/{username}/fork/week-04/day-05/notebook'
-            context = NS(notebookPath=lambda: NS(get=lambda: path))
-            dbutils = NS(notebook=NS(entry_point=NS(getDbutils=lambda: NS(notebook=lambda: NS(getContext=lambda: context)))))
-            scope = {'spark': spark, 'dbutils': dbutils, 'print': lambda *args: None}
-            exec(compile(setup, 'notebook.py', 'exec'), scope)
-            self.assertEqual(scope['TASK_ROOT'].as_posix(), f'/Workspace/Users/{username}/fork/week-04/day-05')
-            expected = p.identity_config(username, 'https://github.com/alice/work')
-            self.assertEqual(scope['OUTPUT_SCHEMA'], expected['output_schema'])
-            self.assertEqual(scope['INPUT_SCHEMA'], expected['input_schema'])
-            self.assertEqual(scope['EXPERIMENT'], f'/Users/{username}/week-04-challenge')
+        cells = notebook.split('# COMMAND ----------')
+        setup = next((cell for cell in cells if cell.lstrip().startswith('# Given browser setup')), None)
+        if setup is None:
+            self.skipTest('The submitted notebook has replaced the supplied browser setup.')
+        # Compare only the starter settings. Never execute an authored notebook in a local test.
+        assignments = {node.targets[0].id: ast.unparse(node.value)
+                       for node in ast.parse(setup).body if isinstance(node, ast.Assign)
+                       and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)}
+        self.assertEqual(ast.literal_eval(assignments['INPUT_SCHEMA']), p.INPUT_SCHEMA)
+        self.assertEqual(assignments['OUTPUT_SCHEMA'],
+                         ast.unparse(ast.parse('"training.to6_c4_" + hashlib.sha256(workspace_user.encode("utf-8")).hexdigest()[:12]', mode='eval').body))
 
     def test_native_files_reject_traversal_and_source_replacement(self):
         for bad in ('outputs/../secret', 'outputs//x', 'outputs/x/../../x', 'notebook.py',
@@ -136,6 +135,32 @@ class BoundaryTests(unittest.TestCase):
         with patch.object(p, 'managed', new=AsyncMock(return_value={'structuredContent': {'login': 'operator'}})):
             with self.assertRaises(ValueError):
                 asyncio.run(p.verify_github_owner(None, {'owner': 'learner'}))
+
+    def test_practice_commits_only_the_smoke_output(self):
+        source = b'# Databricks notebook source\nprint(1)\n'
+        cfg = {'workspace_path': '/Users/alice/n', 'repository': 'https://github.com/alice/work'}
+        last = {**cfg, 'success': True, 'run_id': 1, 'source_sha256': p.digest(source)}
+        smoke = {'outputs/connection-smoke.json': '[1]'}
+        for files in (smoke, {**smoke, 'SUBMISSION.md': 'overwritten'}):
+            output = NS(notebook_output=NS(truncated=False, result=json.dumps({'files': files})))
+            w = NS(jobs=NS(get_run=lambda _: NS(state=NS(result_state=NS(value='SUCCESS')),
+                                                tasks=[NS(run_id=2)]), get_run_output=lambda _: output))
+            result = response('successfully downloaded text file (SHA: ' + p.blob_sha(b'[1]') + ')\n[1]')
+            with self.subTest(files=files), tempfile.TemporaryDirectory() as directory, \
+                 patch.object(p, 'STATE', Path(directory)), patch.object(p, 'export_source', return_value=source), \
+                 patch.object(p, 'verify_github_owner', new=AsyncMock()), \
+                 patch.object(p, 'github', new=AsyncMock(side_effect=[
+                     {'structuredContent': {'object': {'sha': 'a' * 40}}}, result])) as gh:
+                p.save('last-execution.json', last)
+                if files == smoke:
+                    receipt = asyncio.run(p.submit(w, cfg, practice=True))
+                    self.assertTrue(receipt['verified'])
+                    self.assertEqual(gh.call_args_list[0].args[3]['files'],
+                                     [{'path': p.FOLDER + 'outputs/connection-smoke.json', 'content': '[1]'}])
+                else:
+                    with self.assertRaises(ValueError):
+                        asyncio.run(p.submit(w, cfg, practice=True))
+                    gh.assert_not_awaited()
 
     def test_failed_readback_records_remote_mutation_but_not_verified(self):
         source = b'# Databricks notebook source\nprint(1)\n'

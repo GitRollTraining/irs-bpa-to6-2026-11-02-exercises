@@ -3,13 +3,17 @@
 # MAGIC # The Harbor group's list
 # MAGIC Follow CHALLENGE.md. These headings are a starting point; implement and check each stage yourself.
 # MAGIC
-# MAGIC Run the cell below first, each time you connect: it installs SHAP, which heading 5 uses. Installing restarts
-# MAGIC Python, so run it before the setup cell, never after your work.
+# MAGIC Run the cell below first, each time you connect: it installs SHAP, which heading 5 uses. The next cell restarts
+# MAGIC Python. Run these cells before setup.
 
 # COMMAND ----------
-# MAGIC %pip install shap
+# MAGIC %pip install shap==0.46.0 scikit-learn==1.5.2 mlflow-skinny==2.19.0 typing-extensions==4.15.0 pydantic==2.10.6
 
 # COMMAND ----------
+dbutils.library.restartPython()
+
+# COMMAND ----------
+# Given browser setup
 import hashlib
 from pathlib import Path
 
@@ -46,33 +50,32 @@ print({"closed": CLOSED_TABLE, "new": NEW_TABLE, "output_schema": OUTPUT_SCHEMA,
 # MAGIC %md
 # MAGIC ## 3. Train and record two candidates
 # MAGIC See CHALLENGE.md, outcome 3, and rules 5 and 6.
-# MAGIC Record each candidate as its own run in `EXPERIMENT`. Then run the given cell after yours: it writes
-# MAGIC `outputs/runs.csv` from the runs.
+# MAGIC Record each candidate as its own run in `EXPERIMENT`. Call the helper below after logging both final runs' metrics.
 
 # COMMAND ----------
 # Your work here.
 
 # COMMAND ----------
-# Given: write outputs/runs.csv from the runs as MLflow returns them. It keeps only the run ID, the run
-# name, the parameters and the metrics: MLflow's other columns hold your user name and notebook path,
-# and this file is pushed to your public fork. Only finished runs are kept; runs you delete on the
-# Experiments page are left out.
+# Given: export just this execution's two MLflow runs. Call after both are finished.
 import mlflow
+import pandas as pd
 
-_runs = mlflow.search_runs(experiment_names=[EXPERIMENT])
-if _runs.empty:
-    raise RuntimeError("No runs in EXPERIMENT yet. Call mlflow.set_experiment(EXPERIMENT) in your cell above before "
-                       "you record the two candidates, so the runs go to EXPERIMENT; then run this cell.")
-_runs = _runs[_runs["status"] == "FINISHED"]
-if _runs.empty:
-    raise RuntimeError("No finished runs in EXPERIMENT. Record the two candidates again, then run this cell.")
-if len(_runs) != 2:
-    print(f"Note: EXPERIMENT holds {len(_runs)} finished runs, not 2. Delete the trial runs on the Experiments "
-          "page, keeping your two candidates, then run this cell again.")
-_keep = ["run_id", "tags.mlflow.runName"] + sorted(c for c in _runs.columns if c.startswith(("params.", "metrics.")))
-OUTPUTS.mkdir(exist_ok=True)
-_runs[_keep].rename(columns={"tags.mlflow.runName": "run_name"}).to_csv(OUTPUTS / "runs.csv", index=False)
-print(f"Wrote outputs/runs.csv: {len(_runs)} runs, columns {', '.join(_keep).replace('tags.mlflow.runName', 'run_name')}")
+
+def export_candidate_runs(first_run_id, second_run_id):
+    experiment = mlflow.get_experiment_by_name(EXPERIMENT)
+    if experiment is None or first_run_id == second_run_id:
+        raise ValueError("Use two distinct finished runs from this experiment.")
+    rows = []
+    for run_id in (first_run_id, second_run_id):
+        run = mlflow.get_run(run_id)
+        if run.info.status != "FINISHED" or run.info.experiment_id != experiment.experiment_id:
+            raise ValueError("A candidate run is unfinished or belongs to another experiment.")
+        row = {"run_id": run_id, "run_name": run.data.tags.get("mlflow.runName")}
+        row.update({f"params.{k}": v for k, v in run.data.params.items()})
+        row.update({f"metrics.{k}": v for k, v in run.data.metrics.items()})
+        rows.append(row)
+    OUTPUTS.mkdir(exist_ok=True)
+    pd.DataFrame(rows).to_csv(OUTPUTS / "runs.csv", index=False)
 
 # COMMAND ----------
 # MAGIC %md

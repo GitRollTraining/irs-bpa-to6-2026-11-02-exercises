@@ -134,7 +134,6 @@ spark.createDataFrame([(1, "connected")], ["check_id", "message"]).write.mode("o
 rows = [r.asDict() for r in spark.table(practice).collect()]
 assert rows == [{"check_id": 1, "message": "connected"}]
 dbutils.notebook.exit(json.dumps({"files": {
-    "SUBMISSION.md": "Ungraded connection smoke. Native output: " + practice + "\n",
     "outputs/connection-smoke.json": json.dumps(rows)
 }}))
 ```
@@ -156,14 +155,12 @@ The administrator owns missing permissions or metadata.
 Now run:
 
 ```sh
-.venv/bin/python databricks_platform.py submit
-.venv/bin/python databricks_platform.py read notebook.py
-.venv/bin/python databricks_platform.py read SUBMISSION.md
+.venv/bin/python databricks_platform.py practice
+.venv/bin/python databricks_platform.py read outputs/connection-smoke.json
 ```
 
-`submit` obtains the native source and the successful run's notebook output. It creates a GitHub
-commit on your fork's `main`, writing the files into `week-04/day-05/`, then reads every submitted file at that exact commit and checks its
-bytes or Git blob hash. Open that commit in GitHub. A `verified: false` receipt means a commit
+`practice` commits only the small synthetic connection check and reads it back at that commit.
+Your starter notebook and report remain available in the fork. Open that commit in GitHub. A `verified: false` receipt means a commit
 may already exist but its readback failed: inspect it before retrying. When capture is required by the trainer, complete SESSION_RECORD.md steps 3–5 and confirm the remote checkpoint too. Only then begin
 the actual task.
 
@@ -190,6 +187,13 @@ run status or mismatched GitHub readback cannot produce a verified submission re
 status; repeat while pending, without resubmitting the original query. It is not an access-control
 filter. Use it for inspecting your inputs and saved outputs; never modify the shared inputs.
 The approved output boundary is your derived schema, enforced by platform grants.
+
+For the final evidence run, first preserve the finished native notebook in a source commit. For
+example, a first successful `submit` supplies that commit. Run the same source again to produce
+the three CSVs in the brief. Supply the source commit to the report outside the notebook source
+(e.g. through a Databricks job parameter, or by editing the report in the Git folder before the
+final evidence commit). Verify the notebook bytes at both commits. The final commit can contain
+new run IDs and refreshed outputs.
 
 The task defines the actual deliverables and quality requirements. Record your final run references,
 source/output identifiers and limitations in the native handoff. After `submit`, identify its

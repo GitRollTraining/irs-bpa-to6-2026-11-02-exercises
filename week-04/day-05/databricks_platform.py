@@ -193,7 +193,7 @@ async def execute(w, cfg, request):
     return record
 
 
-async def submit(w, cfg):
+async def submit(w, cfg, *, practice=False):
     await verify_github_owner(w, cfg)
     last = load('last-execution.json')
     require(last.get('success') is True, 'Latest execution was not successful.')
@@ -203,12 +203,19 @@ async def submit(w, cfg):
     require(len(run.tasks or []) == 1, 'Expected one notebook task; refusing ambiguous output.')
     output = w.jobs.get_run_output(run.tasks[0].run_id)
     require(output.notebook_output and not output.notebook_output.truncated, 'Native notebook output missing or truncated.')
-    files = native_files(json.loads(output.notebook_output.result), source)
-    files['outputs/native-run.json'] = json.dumps({**last, 'output_schema': cfg['output_schema']}, indent=2) + '\n'
+    payload = json.loads(output.notebook_output.result)
+    if practice:
+        files = payload.get('files') if isinstance(payload, dict) else None
+        require(isinstance(files, dict) and set(files) == {'outputs/connection-smoke.json'}
+                and isinstance(files['outputs/connection-smoke.json'], str),
+                'Practice requires exactly outputs/connection-smoke.json.')
+    else:
+        files = native_files(payload, source)
+        files['outputs/native-run.json'] = json.dumps({'run_id': last['run_id'], 'source_sha256': last['source_sha256']}, indent=2) + '\n'
     # Recheck just before the remote commit. A concurrent native edit forces a new run.
     require(export_source(w, cfg) == source, 'Notebook changed during export; execute again.')
     pushed = unpack(await github(w, cfg, 'push_files', {'branch': 'main',
-        'message': 'Submit native Databricks notebook and handoff',
+        'message': 'Check Databricks connection' if practice else 'Submit native Databricks notebook and handoff',
         'files': [{'path': FOLDER + name, 'content': text} for name, text in files.items()]}))
     sha = pushed['object']['sha']
     require(re.fullmatch(r'[0-9a-f]{40}', sha) is not None, 'Invalid commit SHA returned.')
@@ -268,8 +275,8 @@ async def main(args):
         require(set(request) == {'query'} and isinstance(request['query'], str), 'sql expects JSON {"query":"SQL"}.')
         # No prefix filter can sandbox SQL. Unity Catalog grants are the authority.
         return unpack(await managed(w, 'dbsql', 'execute_sql', request))
-    if args.command == 'submit':
-        return await submit(w, cfg)
+    if args.command in ('practice', 'submit'):
+        return await submit(w, cfg, practice=args.command == 'practice')
     if args.command == 'read':
         receipt = load('submission.json')
         require(args.path in receipt['files'], 'Path is not part of the submitted file set.')
@@ -283,7 +290,7 @@ if __name__ == '__main__':
     init_parser = subs.add_parser('init')
     init_parser.add_argument('--repository', required=True)
     init_parser.add_argument('--profile', default='TO6')
-    for command in ('check', 'execute', 'submit'):
+    for command in ('check', 'execute', 'practice', 'submit'):
         subs.add_parser(command)
     subs.add_parser('sql').add_argument('--statement-id')
     subs.add_parser('read').add_argument('path')

@@ -42,7 +42,8 @@ final flagged count. Name the notebook cell that produced these values.
 ## Why a return is on the list
 
 The top 2024 return, explained in two sentences an
-examiner can read.
+examiner can read. Give its return ID as it appears in the new list. Refer to the model's
+calculated contributions for that return and describe the main features and directions.
 
 ## Groups A and B
 
@@ -61,4 +62,6 @@ and to run) and the harm of a wrong answer, and who checks the output.
 ## Files and limits
 
 The files under `week-04/day-05/outputs/` that belong to this report (not practice files). What
-you could not check.
+you could not check. Give the full notebook source commit SHA and chosen MLflow run ID.
+List both pinned input versions, effective Python and model-library versions, seeds and tie rule,
+and the Databricks steps/settings to regenerate the three CSVs from scratch.
