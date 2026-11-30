@@ -104,8 +104,8 @@ import pandas as pd
 try:
     import shap
 except ImportError:
-    raise ImportError("Run the `%pip install shap` cell at the top. It restarts Python, so then "
-                      "run the setup cell and your cells again, then this one.")
+    raise ImportError("Run the pinned %pip install cell at the top, then the restartPython cell. "
+                      "Rerun setup and your model cells before this cell.")
 
 
 def pushes(model, X_train: pd.DataFrame, X_return: pd.DataFrame, *, change_label=None) -> pd.DataFrame:
