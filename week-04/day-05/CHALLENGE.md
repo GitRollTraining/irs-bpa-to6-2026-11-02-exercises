@@ -129,6 +129,15 @@ Your public fork's `main` branch must contain, in its `week-04/day-05/` folder:
 - `outputs/new_returns_list.csv`: the 500 new returns with `return_id`, the chosen candidate's
   score and whether the return is on the list.
 
+Include a notebook-generated check table in the Friday report. For the baseline, show the tax
+year(s) and eligible row count actually used to learn the majority class and to measure its
+accuracy. For each candidate on the 2023 holdout and the selected candidate on the 2024 batch,
+show the batch size, capacity-score cutoff, number strictly above it, number equal to it, and
+number actually flagged by your final policy. Count the flags from the predictions used for
+evaluation or export. Generate these numbers from the run that produced the submitted files.
+If your policy selects fewer than capacity, keep the capacity cutoff in the table and explain
+the difference using your held-out results.
+
 Write two kinds of reason in full in `SUBMISSION.md`: for the threshold, which error costs this
 group more and how that set the threshold; and for each technique choice, its reasons. Every
 learner writes them. The trainer reads them, and may ask a learner whose written reasons look thin

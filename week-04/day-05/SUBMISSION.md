@@ -32,6 +32,13 @@ list: how many returns, and where it is. Give the capacity threshold for each ye
 batch. If you select fewer than capacity, report your stricter cutoff and use numbers from the 2023 results
 to explain why a shorter list serves the group (for example, compare the errors at both cutoffs).
 
+### Checks from the submitted notebook
+
+Insert your notebook's table here. Show the actual years and eligible row counts for learning
+and evaluating the majority baseline. For both candidates on 2023 and the chosen candidate on
+2024, show batch size, capacity-score cutoff, counts above and equal to that cutoff, and the
+final flagged count. Name the notebook cell that produced these values.
+
 ## Why a return is on the list
 
 The top 2024 return, explained in two sentences an
