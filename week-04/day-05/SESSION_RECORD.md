@@ -35,10 +35,12 @@ expected = next(line.split()[0] for line in (p/'checksums.txt').read_text().spli
 assert hashlib.sha256((p/'release.tar.gz').read_bytes()).hexdigest() == expected, 'Download checksum mismatch'
 PY
 tar -xzf .tools/entire/release.tar.gz -C .tools/entire
-.tools/entire/entire version
+export PATH="$PWD/.tools/entire:$PATH"
+command -v entire
+entire version
 ```
 
-Continue only if the checksum passed and the version is 0.13.4. A download or version error is
+Continue only if the checksum passed, command -v printed your Friday folder’s .tools/entire/entire, and the version is 0.13.4. A download or version error is
 an environment issue; send the facilitator the failing command, without tokens.
 
 ## 2. Enable recording before starting Codex
@@ -46,8 +48,9 @@ an environment issue; send the facilitator the failing command, without tokens.
 ```sh
 .tools/entire/entire enable --agent codex --local --checkpoint-backend branch --absolute-git-hook-path --telemetry=false
 python3 - <<'PY'
-import json, pathlib
-p = pathlib.Path('.entire/settings.local.json')
+import json, pathlib, subprocess
+repo = pathlib.Path(subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True).strip())
+p = repo / '.entire' / 'settings.local.json'
 settings = json.loads(p.read_text())
 settings['redaction'] = {'pii': {'enabled': True, 'email': True, 'phone': True}}
 p.write_text(json.dumps(settings, indent=2) + '\n')
@@ -59,7 +62,11 @@ The recorder must be enabled. Do not commit `.entire/settings.local.json`, crede
 receipts. Never put tokens, passwords or sign-in codes into Codex. The recorder's automatic
 redaction is an additional check, not a reason to include secrets.
 
-Start **Codex CLI in your fork's `week-04/day-05/` folder** (`codex`). Complete the ungraded native round trip
+The Codex hooks call `entire` by name. Start Codex in this same terminal. If you open another terminal, return to the Friday folder, run `export PATH="$PWD/.tools/entire:$PATH"` again, then check `command -v entire` and `entire version` before launching Codex.
+
+Start **Codex CLI in your fork's `week-04/day-05/` folder** (`codex`). In the interactive Codex session, open `/hooks`. Review the Entire hooks installed for this fork and approve them there if the client lists them as pending. A fresh setup of this version reported seven hooks requiring approval. Use your ungraded practice session to verify capture before starting the assessed work. If capture fails, contact the facilitator. Use the manual attach steps below only when the original session is available and its prompts and replies can be verified.
+
+Complete the ungraded native round trip
 in OPTIONAL_TOOLS.md. For the actual Challenge, start or resume Codex here again. Use a separate session for the assigned task. Keep your work prompts, the replies you see, and your own observations and reasons together. When a choice affects the outcome, explain what you decided and why before relying on it.
 
 ## 3. Finish the native submission, then save its conversation
