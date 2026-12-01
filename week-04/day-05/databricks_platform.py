@@ -8,7 +8,6 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
-import subprocess
 import sys
 from datetime import timedelta
 
@@ -16,8 +15,6 @@ ROOT = Path(__file__).resolve().parent
 # The Challenge's folder in the learner's fork of the exercise repository; submitted files go here.
 FOLDER = 'week-04/day-05/'
 STATE = ROOT / '.platform'
-KIT = ROOT / '.tools/ai-dev-kit'
-PIN = '07f8e1ccf3dfc09a794eaf86fd15a5848f9d63d4'
 INPUT_SCHEMA = 'training.to6_challenge4_inputs'
 INPUT_TABLES = ('closed_returns', 'new_returns')
 
@@ -142,54 +139,68 @@ def export_source(w, cfg):
     return base64.b64decode(w.workspace.export(cfg['workspace_path'], format=ExportFormat.SOURCE).content)
 
 
-def native_environment(cfg):
-    env = {k: v for k, v in os.environ.items() if not k.startswith('DATABRICKS_')}
-    env['DATABRICKS_CONFIG_PROFILE'] = cfg['profile']
-    return env
+def write_native_source(w, cfg, code):
+    from databricks.sdk.service import workspace
+    require(isinstance(code, str) and code.strip(), 'Supply the inline notebook source.')
+    if not code.startswith('# Databricks notebook source\n'):
+        code = '# Databricks notebook source\n' + code
+    path = cfg['workspace_path']
+    w.workspace.mkdirs(path.rsplit('/', 1)[0])
+    w.workspace.import_(path, format=workspace.ImportFormat.SOURCE, language=workspace.Language.PYTHON,
+                        content=base64.b64encode(code.encode()).decode(), overwrite=True)
+    source = export_source(w, cfg)
+    require(source.rstrip(b'\n') == code.encode().rstrip(b'\n'), 'Native source differs from the inline request.')
+    return source
+
+
+async def commit_source(w, cfg, request):
+    require(set(request) == {'code'}, 'source accepts only inline code.')
+    await verify_github_owner(w, cfg)
+    source = write_native_source(w, cfg, request['code'])
+    return await push_verified(w, cfg, {'notebook.py': source.decode()}, 'Freeze native Harbor notebook',
+                               'source.json', {'source_sha256': digest(source)})
 
 
 async def execute(w, cfg, request):
-    require(set(request) == {'code'} and isinstance(request['code'], str) and request['code'].strip(),
-            'execute accepts only JSON {"code": "inline notebook source"}; file_path is not supported.')
-    require(subprocess.check_output(['git', '-C', str(KIT), 'rev-parse', 'HEAD'], text=True).strip() == PIN,
-            'ai-dev-kit does not match the pinned revision; repeat setup.')
-    require(not subprocess.check_output(['git', '-C', str(KIT), 'status', '--porcelain', '--untracked-files=no'], text=True).strip(),
-            'ai-dev-kit has modified tracked files; restore the pinned installation.')
-    from mcp import ClientSession, StdioServerParameters
-    from mcp.client.stdio import stdio_client
-    code = request['code']
-    if not code.startswith('# Databricks notebook source\n'):
-        code = '# Databricks notebook source\n' + code
-    save('last-execution.json', {'success': False, 'state': 'STARTED', 'workspace_path': cfg['workspace_path']})
-    # Credential values stay with SDK profile authentication, not in notebook code or receipts.
-    env = native_environment(cfg)
-    params = StdioServerParameters(command=sys.executable,
-                                   args=[str(KIT / 'databricks-mcp-server/run_server.py')], env=env)
-    with (STATE / 'server.log').open('a') as err:
-        async with stdio_client(params, errlog=err) as (read, write):
-            async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=420)) as session:
-                await session.initialize()
-                response = await session.call_tool('execute_code', {
-                    'code': code, 'compute_type': 'serverless', 'workspace_path': cfg['workspace_path'],
-                    'run_name': 'TO6 Challenge 4', 'timeout': 300})
-    result = unpack(response.model_dump(mode='json'))
-    require(isinstance(result, dict), 'Unexpected execution response.')
-    record = {'success': False, 'workspace_path': cfg['workspace_path'],
-              'run_id': result.get('run_id'), 'run_url': result.get('run_url')}
+    require(set(request) in ({'code'}, {'code', 'source_sha'})
+            and isinstance(request.get('code'), str) and request['code'].strip(),
+            'execute requires inline code and accepts an optional full source_sha.')
+    parameters = {}
+    if 'source_sha' in request:
+        sha = request['source_sha']
+        require(isinstance(sha, str) and re.fullmatch(r'[0-9a-f]{40}', sha),
+                'source_sha must be the full Git commit of the notebook used for this run.')
+        parameters['source_sha'] = sha
+    from databricks.sdk.service import compute, jobs
+    path = cfg['workspace_path']
+    record = {'success': False, 'workspace_path': path, 'state': 'STARTED'}
     save('last-execution.json', record)
-    if record.get('run_id'):
-        save(f"run-{record['run_id']}.json", record)
-    if result.get('success') is not True or not result.get('run_id'):
-        print(json.dumps(record))
-        raise ValueError('Execution did not finish successfully; inspect the native run, then execute again.')
-    run = w.jobs.get_run(result['run_id'])
+    initial_source = write_native_source(w, cfg, request['code'])
+    if parameters:
+        committed = await github(w, cfg, 'get_file_contents',
+                                 {'path': FOLDER + 'notebook.py', 'sha': parameters['source_sha']})
+        verify_readback(committed, initial_source)
+    task = jobs.SubmitTask(task_key='main', environment_key='harbor',
+                           notebook_task=jobs.NotebookTask(notebook_path=path, source=jobs.Source.WORKSPACE,
+                                                           base_parameters=parameters))
+    environment = jobs.JobEnvironment(environment_key='harbor', spec=compute.Environment(
+        environment_version='3', dependencies=['shap==0.49.1']))
+    pending = w.jobs.submit(run_name='TO6 Challenge 4', tasks=[task], environments=[environment],
+                            timeout_seconds=600)
+    run_id = pending.response.run_id
+    record.update(run_id=run_id, environment_version='3')
+    if parameters:
+        record['source_sha'] = parameters['source_sha']
+    save('last-execution.json', record)
+    save(f'run-{run_id}.json', record)
+    run = pending.result(timeout=timedelta(minutes=12))
     require(run.state.result_state.value == 'SUCCESS', 'Run has not reached SUCCESS.')
-    source = export_source(w, cfg)
-    require(source.rstrip(b'\n') == code.encode().rstrip(b'\n'), 'Native source differs from the inline request.')
-    record.update(success=True, source_sha256=digest(source))
+    record.update(run_url=run.run_page_url, state='SUCCESS')
+    require(export_source(w, cfg) == initial_source, 'Native source changed during the run.')
+    record.update(success=True, source_sha256=digest(initial_source))
     save('last-execution.json', record)
     # Retain rejection and successful run references without storing a local solution.
-    save(f"run-{result['run_id']}.json", record)
+    save(f'run-{run_id}.json', record)
     return record
 
 
@@ -214,20 +225,24 @@ async def submit(w, cfg, *, practice=False):
         files['outputs/native-run.json'] = json.dumps({'run_id': last['run_id'], 'source_sha256': last['source_sha256']}, indent=2) + '\n'
     # Recheck just before the remote commit. A concurrent native edit forces a new run.
     require(export_source(w, cfg) == source, 'Notebook changed during export; execute again.')
-    pushed = unpack(await github(w, cfg, 'push_files', {'branch': 'main',
-        'message': 'Check Databricks connection' if practice else 'Submit native Databricks notebook and handoff',
+    message = 'Check Databricks connection' if practice else 'Submit native Databricks notebook and handoff'
+    return await push_verified(w, cfg, files, message, 'submission.json', {'run_id': last['run_id']})
+
+
+async def push_verified(w, cfg, files, message, receipt_name, evidence):
+    pushed = unpack(await github(w, cfg, 'push_files', {'branch': 'main', 'message': message,
         'files': [{'path': FOLDER + name, 'content': text} for name, text in files.items()]}))
     sha = pushed['object']['sha']
     require(re.fullmatch(r'[0-9a-f]{40}', sha) is not None, 'Invalid commit SHA returned.')
     # Persist pending commit immediately: a failed readback must not hide that a push occurred.
     receipt = {'verified': False, 'repository': cfg['repository'], 'commit': sha,
-               'branch': 'main', 'run_id': last['run_id'], 'files': {n: blob_sha(t.encode()) for n, t in files.items()}}
-    save('submission.json', receipt)
+               'branch': 'main', **evidence, 'files': {n: blob_sha(t.encode()) for n, t in files.items()}}
+    save(receipt_name, receipt)
     for name, text in files.items():
         response = await github(w, cfg, 'get_file_contents', {'path': FOLDER + name, 'sha': sha})
         verify_readback(response, text.encode())
     receipt['verified'] = True
-    save('submission.json', receipt)
+    save(receipt_name, receipt)
     return receipt
 
 
@@ -266,6 +281,8 @@ async def main(args):
         return {'identity': username, 'host': cfg['host'], 'inputs': descriptions,
                 'output_schema': cfg['output_schema'], 'github_read': True, 'github_identity': github_owner,
                 'limits': 'Read checks only. Native write/compute, MLflow logging, GitHub write, ACL isolation and session capture require the walkthrough.'}
+    if args.command == 'source':
+        return await commit_source(w, cfg, json.load(sys.stdin))
     if args.command == 'execute':
         return await execute(w, cfg, json.load(sys.stdin))
     if args.command == 'sql':
@@ -290,7 +307,7 @@ if __name__ == '__main__':
     init_parser = subs.add_parser('init')
     init_parser.add_argument('--repository', required=True)
     init_parser.add_argument('--profile', default='TO6')
-    for command in ('check', 'execute', 'practice', 'submit'):
+    for command in ('check', 'source', 'execute', 'practice', 'submit'):
         subs.add_parser(command)
     subs.add_parser('sql').add_argument('--statement-id')
     subs.add_parser('read').add_argument('path')

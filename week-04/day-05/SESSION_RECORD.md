@@ -8,9 +8,21 @@ place of the standing guide’s local-code commit step.
 Your notebook and handoff are authored in Databricks. The Workstation only records the genuine
 Codex conversation and pulls unchanged platform exports. Use the public fork created in START_HERE.md. Never commit credentials or unrelated personal conversations.
 
-For this optional route, complete steps 1–2 before starting work and steps 3–5 after each
-practice or final submission. Step 6 is only for the completed task. Entire is the recorder
-that preserves your original conversation; its checkpoint is a saved record, not a task score.
+Use a separate checkout and a new primary Codex session for practice and for the assessed task. The assessment service can discover all advertised checkpoint refs in the destination repository, including older weeks. Before practice, make an isolated copy from your fork and give it a **local-only** Git destination. In a Workstation terminal:
+
+```sh
+practice_dir=$(mktemp -d)
+git init --bare "$practice_dir/checkpoints.git"
+git clone --single-branch --no-tags --branch main YOUR-FORK-URL "$practice_dir/work"
+git -C "$practice_dir/work" remote set-url origin "$practice_dir/checkpoints.git"
+git -C "$practice_dir/work" push origin HEAD:refs/heads/main
+cd "$practice_dir/work/week-04/day-05"
+git remote -v
+```
+
+Confirm both addresses point to the local practice destination. The Databricks `practice` command separately writes only the synthetic connection output to your configured GitHub fork. Complete steps 1–5 for practice. Keep its recorder files and Git refs in the local practice destination.
+
+Before assessed work, use a separate checkout of your instructor-approved fork. Inspect `git remote -v` and run `git ls-remote origin 'refs/heads/entire/checkpoints/*' 'refs/entire/checkpoints/*'`. If it lists existing checkpoints, leave them intact and contact the instructor before recording. The instructor can arrange a suitable destination or select a specific verified session in the private pilot. A fresh checkout of the same remote still exposes its older refs. In the assessed checkout repeat setup and start a new primary session. Step 6 applies only to the completed task.
 
 ## 1. Install the tested recorder in your Workstation
 
@@ -71,8 +83,8 @@ in OPTIONAL_TOOLS.md. For the actual Challenge, start or resume Codex here again
 
 ## 3. Finish the native submission, then save its conversation
 
-After `databricks_platform.py submit` reports `verified: true`, note its native commit SHA.
-Exit Codex. In the same Workstation terminal:
+For the assessed task, after `databricks_platform.py submit` reports `verified: true`, note its native commit SHA.
+Exit Codex. For practice, the local origin contains the practice base, and the native connection artifact stays on your configured fork. In the same Workstation terminal:
 
 ```sh
 git pull --ff-only origin main
@@ -108,7 +120,7 @@ by anyone. Check that it contains only this synthetic course task. If turns are 
 the record contains credentials, private conversations or unrelated work, stop before pushing
 and contact the facilitator privately. Report the failing step without sharing sensitive text.
 
-After this check, push the submission and its checkpoint branch:
+For practice, confirm again that origin points to the local bare destination. For assessed work, confirm the instructor-approved sharing route before sending any record. After checking both destination and contents, push:
 
 ```sh
 git push origin main
@@ -126,9 +138,9 @@ git rev-parse FETCH_HEAD
 git rev-parse HEAD
 ```
 
-The first two hashes must match: the checkpoint branch reached GitHub. Open your public
+The first two hashes must match: the checkpoint branch reached the selected destination. For practice, verify the local bare destination and leave the record there. For the assessed route, open your public
 fork in GitHub and select `entire/checkpoints/v1` to confirm the checkpoint files are there.
-The last hash is your final submission commit, which includes the capture link. Your native
+The last hash is your capture-link commit, which includes the capture link. Your native
 run receipt still names the successful Databricks run.
 
 **For the connection walkthrough, stop here. Do not turn in the practice result.** Return to

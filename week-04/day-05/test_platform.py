@@ -11,7 +11,7 @@ from pathlib import Path
 from types import SimpleNamespace as NS
 import tempfile
 import unittest
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 spec = importlib.util.spec_from_file_location('to6_platform', Path(__file__).parent / 'databricks_platform.py')
 p = importlib.util.module_from_spec(spec)
@@ -38,14 +38,9 @@ class BoundaryTests(unittest.TestCase):
         self.assertNotIn('AttributeError', result.stderr)
         self.assertFalse((command.parent / 'platform.py').exists())
 
-    def test_saved_profile_reaches_sdk_and_native_child_without_drift(self):
+    def test_saved_profile_reaches_sdk_without_drift(self):
         cfg = p.identity_config('alice@example.test', 'https://github.com/alice/work', 'EXISTING_COURSE')
         cfg['host'] = 'https://workspace.example.test'
-        with patch.dict(os.environ, {'DATABRICKS_CONFIG_PROFILE': 'WRONG_PROFILE',
-                                    'DATABRICKS_TOKEN': 'unused-test-value'}, clear=True):
-            child = p.native_environment(cfg)
-            self.assertEqual(child['DATABRICKS_CONFIG_PROFILE'], 'EXISTING_COURSE')
-            self.assertNotIn('DATABRICKS_TOKEN', child)
         try:
             import databricks.sdk
         except ImportError:
@@ -130,6 +125,30 @@ class BoundaryTests(unittest.TestCase):
             asyncio.run(p.execute(None, {}, {'file_path': '/tmp/notebook.py'}))
         with self.assertRaises(ValueError):
             asyncio.run(p.execute(None, {}, {'code': 'print(1)', 'file_path': '/tmp/notebook.py'}))
+
+    def test_evidence_execution_pins_version_and_checks_committed_source(self):
+        sha = 'a' * 40
+        w = Mock()
+        w.jobs.submit.return_value.response.run_id = 123
+        w.jobs.submit.return_value.result.return_value.state.result_state.value = 'SUCCESS'
+        content = {'structuredContent': {'encoding': 'base64', 'content': 'YWJj'}}
+        with patch.object(p, 'github', AsyncMock(return_value=content)) as read, \
+             patch.object(p, 'save'), patch.object(p, 'write_native_source', return_value=b'abc'), \
+             patch.object(p, 'export_source', return_value=b'abc'):
+            cfg = {'workspace_path': '/Users/learner/notebook'}
+            result = asyncio.run(p.execute(w, cfg, {'code': 'abc', 'source_sha': sha}))
+            self.assertTrue(result['success'])
+            args = w.jobs.submit.call_args.kwargs
+            task, environment = args['tasks'][0], args['environments'][0]
+            self.assertEqual(task.environment_key, environment.environment_key)
+            self.assertEqual(environment.spec.environment_version, '3')
+            self.assertEqual(environment.spec.dependencies, ['shap==0.49.1'])
+            self.assertEqual(task.notebook_task.base_parameters, {'source_sha': sha})
+            self.assertEqual(read.await_args.args[-1], {'path': p.FOLDER+'notebook.py', 'sha': sha})
+            read.return_value = {'structuredContent': {'encoding': 'base64', 'content': 'ZGlmZg=='}}
+            with self.assertRaises(ValueError):
+                asyncio.run(p.execute(w, cfg, {'code': 'abc', 'source_sha': sha}))
+            w.jobs.submit.assert_called_once()
 
     def test_operator_github_identity_cannot_submit_for_learner(self):
         with patch.object(p, 'managed', new=AsyncMock(return_value={'structuredContent': {'login': 'operator'}})):
