@@ -1,10 +1,10 @@
 # Save the Codex work that produced your Databricks submission
 
-Follow this procedure when the trainer assigns the Codex route or enables conversation
-assessment. The trainer controls Ownership and Trait settings in the assessment Engine;
-choosing a tool does not let a learner opt into or out of assessment. For the browser-only
-route without Codex, the trainer disables those checkpoints. Use this procedure instead of
-the standing guide's local-code commit step.
+Use this procedure when your trainer assigns a recorded Codex session. Before work starts,
+your trainer will tell you which checkpoints count toward your cohort grade and feedback.
+An administrator applies those settings. Follow the browser instructions in START_HERE.md
+when assigned the browser-only route. For the recorded route, use the steps below in
+place of the standing guide’s local-code commit step.
 Your notebook and handoff are authored in Databricks. The Workstation only records the genuine
 Codex conversation and pulls unchanged platform exports. Use the public fork created in START_HERE.md. Never commit credentials or unrelated personal conversations.
 
@@ -60,8 +60,7 @@ receipts. Never put tokens, passwords or sign-in codes into Codex. The recorder'
 redaction is an additional check, not a reason to include secrets.
 
 Start **Codex CLI in your fork's `week-04/day-05/` folder** (`codex`). Complete the ungraded native round trip
-in OPTIONAL_TOOLS.md. For the actual Challenge, start or resume Codex here again. Keep your own
-instructions, observations and decisions in that real conversation.
+in OPTIONAL_TOOLS.md. For the actual Challenge, start or resume Codex here again. Use a separate session for the assigned task. Keep your work prompts, the replies you see, and your own observations and reasons together. When a choice affects the outcome, explain what you decided and why before relying on it.
 
 ## 3. Finish the native submission, then save its conversation
 
@@ -94,14 +93,22 @@ Do not amend the native submission or force-push.
 ```sh
 .tools/entire/entire checkpoint list
 .tools/entire/entire checkpoint explain YOUR-CHECKPOINT-ID --full --no-pager
+```
+
+Use the checkpoint ID printed by attach/list. Check the original prompts and replies, their
+order and the native operation context. The checkpoint branch of your public fork is readable
+by anyone. Check that it contains only this synthetic course task. If turns are missing or
+the record contains credentials, private conversations or unrelated work, stop before pushing
+and contact the facilitator privately. Report the failing step without sharing sensitive text.
+
+After this check, push the submission and its checkpoint branch:
+
+```sh
 git push origin main
 git push origin entire/checkpoints/v1
 ```
 
-Use the checkpoint ID printed by attach/list. Inspect that it contains your instructions,
-Codex's replies and the native operation context. Do not proceed if the recorder reports zero
-turns, cannot find the transcript, or the push fails. If you discover a credential in the record,
-do not push; ask the facilitator to help remove it safely.
+If a push fails, tell the facilitator which command failed.
 
 ## 5. Confirm the remote record
 

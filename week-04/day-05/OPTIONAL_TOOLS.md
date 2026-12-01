@@ -1,7 +1,6 @@
 # Optional: use your existing Codex workflow
 
-The default is [Databricks in your browser](START_HERE.md). This alternative is opt-in;
-it uses the same task, fork and submission files. No changes to this folder's files are needed.
+The default is [Databricks in your browser](START_HERE.md). Your trainer will tell you when to use this alternative. Both routes use the same task, fork and submission files. No changes to this folder's files are needed.
 Your notebook implementation and outputs still originate in Databricks. This route does require
 tooling in your course Workstation (Python 3.11+, Git, uv, Codex and Databricks CLI).
 Clone your own public fork there and run the commands from its `week-04/day-05/` folder
@@ -9,13 +8,12 @@ Clone your own public fork there and run the commands from its `week-04/day-05/`
 Use the workspace base URL from the Classroom environment card. Replace
 `YOUR-WORKSPACE-HOST` below with that host (no account IDs or query string).
 
-Tool choice and assessment settings are separate. The trainer decides whether Ownership and
-Trait checkpoints are enabled in the assessment Engine; learners do not opt into or out of
-assessment by choosing a tool. When the trainer assigns this route or enables conversation
-assessment, follow [SESSION_RECORD.md](SESSION_RECORD.md) before work and preserve the genuine
-conversation. Those checkpoints require attributable evidence: agent replies and tool activity
-are context, not a replacement for your judgment. Never reconstruct a chat. For the browser-only
-route without Codex, the trainer disables those checkpoints in the Engine.
+Before work begins, your trainer tells you which route to use and which checkpoints count
+toward your cohort grade and feedback. An administrator applies the cohort settings.
+If you are assigned recorded work, follow [SESSION_RECORD.md](SESSION_RECORD.md) before
+you start Codex. Preserve your own work prompts and the replies you see. The browser-only
+route supplies the notebook, report and exports. Changing tools does not change your
+cohort’s assessment settings.
 
 ## What the conversation shows
 
