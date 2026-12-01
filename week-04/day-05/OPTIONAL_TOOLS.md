@@ -1,7 +1,6 @@
 # Optional: use your existing Codex workflow
 
-The default is [Databricks in your browser](START_HERE.md). This alternative is opt-in;
-it uses the same task, fork and submission files. No changes to this folder's files are needed.
+The default is [Databricks in your browser](START_HERE.md). Your trainer will tell you when to use this alternative. Both routes use the same task, fork and submission files. No changes to this folder's files are needed.
 Your notebook implementation and outputs still originate in Databricks. This route does require
 tooling in your course Workstation (Python 3.11+, Git, uv, Codex and Databricks CLI).
 Clone your own public fork there and run the commands from its `week-04/day-05/` folder
@@ -9,13 +8,12 @@ Clone your own public fork there and run the commands from its `week-04/day-05/`
 Use the workspace base URL from the Classroom environment card. Replace
 `YOUR-WORKSPACE-HOST` below with that host (no account IDs or query string).
 
-Tool choice and assessment settings are separate. The trainer decides whether Ownership and
-Trait checkpoints are enabled in the assessment Engine; learners do not opt into or out of
-assessment by choosing a tool. When the trainer assigns this route or enables conversation
-assessment, follow [SESSION_RECORD.md](SESSION_RECORD.md) before work and preserve the genuine
-conversation. Those checkpoints require attributable evidence: agent replies and tool activity
-are context, not a replacement for your judgment. Never reconstruct a chat. For the browser-only
-route without Codex, the trainer disables those checkpoints in the Engine.
+Before work begins, your trainer tells you which route to use and which checkpoints count
+toward your cohort grade and feedback. An administrator applies the cohort settings.
+If you are assigned recorded work, follow [SESSION_RECORD.md](SESSION_RECORD.md) before
+you start Codex. Preserve your own work prompts and the replies you see. The browser-only
+route supplies the notebook, report and exports. Changing tools does not change your
+cohort’s assessment settings.
 
 ## What the conversation shows
 
@@ -36,16 +34,11 @@ for the required files.
 The following installs platform tooling, not a solution. Run from your fork's `week-04/day-05/`:
 
 ```sh
-mkdir -p .tools
-git clone https://github.com/databricks-solutions/ai-dev-kit.git .tools/ai-dev-kit
-git -C .tools/ai-dev-kit checkout --detach 07f8e1ccf3dfc09a794eaf86fd15a5848f9d63d4
 uv venv --python 3.11 .venv
-uv pip install --python .venv/bin/python -r requirements.txt ./.tools/ai-dev-kit/databricks-tools-core ./.tools/ai-dev-kit/databricks-mcp-server
+uv pip install --python .venv/bin/python -r requirements.txt
 ```
 
-If `.tools/ai-dev-kit` already exists, check its revision rather than cloning over it. The wrapper
-requires this exact revision and clean tracked server files. Tooling, environment and local
-receipts are ignored by Git. Run the local checks with:
+The exercise wrapper uses the Databricks SDK to submit a serverless notebook task in environment version 3 (Python 3.12), with SHAP 0.49.1. Tooling and local receipts are ignored by Git. Run the local checks with:
 
 ```sh
 .venv/bin/python -m unittest discover -s . -v
@@ -110,7 +103,7 @@ session-record transfer have their own checks.
 
 ## Ungraded native round trip
 
-When the trainer assigns this route or enables conversation assessment, first complete [SESSION_RECORD.md](SESSION_RECORD.md), steps 1–2.
+When the trainer assigns this route, first complete [SESSION_RECORD.md](SESSION_RECORD.md), steps 1–2.
 Use its Databricks-specific finish steps after every submission. Remote GitHub commits do not
 trigger your Workstation's Git hooks. When capture is required by the trainer, keep the genuine Codex conversation, including tool context;
 screenshots and reconstructed chat are not substitutes.
@@ -120,7 +113,7 @@ Start Codex in this repository. Give it the following platform operating contrac
 > Use `.venv/bin/python databricks_platform.py execute` with JSON on stdin containing inline `code`.
 > Author and update the notebook through that native operation, never a local solution file or
 > `file_path`. Run only on Databricks. Read `.platform/config.json` for my exact paths/schema.
-> Use `sql` for independent readback and `submit` for native exports. Ask before writes whose
+> Use `sql` for independent readback, `source` to freeze completed native source and `submit` for native exports. Ask before writes whose
 > target I have not authorized. Never edit a downloaded/exported notebook locally.
 
 For the connection smoke only, send this inline Python through `execute`, replacing
@@ -134,12 +127,11 @@ spark.createDataFrame([(1, "connected")], ["check_id", "message"]).write.mode("o
 rows = [r.asDict() for r in spark.table(practice).collect()]
 assert rows == [{"check_id": 1, "message": "connected"}]
 dbutils.notebook.exit(json.dumps({"files": {
-    "SUBMISSION.md": "Ungraded connection smoke. Native output: " + practice + "\n",
     "outputs/connection-smoke.json": json.dumps(rows)
 }}))
 ```
 
-The operation accepts exactly `{"code":"...inline notebook source..."}` on stdin. Codex can
+For practice and development, pass `{"code":"...inline notebook source..."}` on stdin. Codex can
 serialize that JSON and pass it directly without writing a solution file. Open the returned
 run URL and your native notebook in the Databricks browser. Confirm the run succeeded.
 
@@ -156,14 +148,12 @@ The administrator owns missing permissions or metadata.
 Now run:
 
 ```sh
-.venv/bin/python databricks_platform.py submit
-.venv/bin/python databricks_platform.py read notebook.py
-.venv/bin/python databricks_platform.py read SUBMISSION.md
+.venv/bin/python databricks_platform.py practice
+.venv/bin/python databricks_platform.py read outputs/connection-smoke.json
 ```
 
-`submit` obtains the native source and the successful run's notebook output. It creates a GitHub
-commit on your fork's `main`, writing the files into `week-04/day-05/`, then reads every submitted file at that exact commit and checks its
-bytes or Git blob hash. Open that commit in GitHub. A `verified: false` receipt means a commit
+`practice` commits only the small synthetic connection check and reads it back at that commit.
+Your starter notebook and report remain available in the fork. Open that commit in GitHub. A `verified: false` receipt means a commit
 may already exist but its readback failed: inspect it before retrying. When capture is required by the trainer, complete SESSION_RECORD.md steps 3–5 and confirm the remote checkpoint too. Only then begin
 the actual task.
 
@@ -173,10 +163,13 @@ Use the same native notebook for your own implementation. Log your MLflow runs f
 notebook and read them back there to write `outputs/runs.csv`. The wrapper retains run IDs
 in ignored local receipts; include the required evidence in the native handoff/output files so
 reviewers receive it. A successful run must end with `dbutils.notebook.exit` containing JSON of
-this shape, constructed **in Databricks**:
+the actual report and three exports written by your implementation. For example, if `TASK_ROOT` is your native output directory, place this at the end of your notebook:
 
-```json
-{"files":{"SUBMISSION.md":"Your handoff text","outputs/your-output.json":"Your small synthetic output export"}}
+```python
+import json
+names = ["SUBMISSION.md", "outputs/runs.csv", "outputs/holdout_predictions.csv", "outputs/new_returns_list.csv"]
+files = {name: (TASK_ROOT / name).read_text(encoding="utf-8") for name in names}
+dbutils.notebook.exit(json.dumps({"files": files}))
 ```
 
 The wrapper permits only `SUBMISSION.md` and paths under `outputs/`. It adds `notebook.py` from the
@@ -191,11 +184,18 @@ status; repeat while pending, without resubmitting the original query. It is not
 filter. Use it for inspecting your inputs and saved outputs; never modify the shared inputs.
 The approved output boundary is your derived schema, enforced by platform grants.
 
+For the final evidence run:
+
+1. Have the native notebook read its source reference with `dbutils.widgets.text("source_sha", "")` and `dbutils.widgets.get("source_sha")`. Use the supplied value in the report.
+2. Send the completed inline notebook as `{"code":"…"}` to `.venv/bin/python databricks_platform.py source`. This writes the native SOURCE export to your fork. Take the full 40-character commit from its verified receipt.
+3. Send the identical inline source and that commit as `{"code":"…","source_sha":"…"}` to `.venv/bin/python databricks_platform.py execute`. The command checks the bytes at that commit and supplies the value as a native job parameter. Open the returned run URL and inspect the two MLflow records.
+4. Run `.venv/bin/python databricks_platform.py submit`. Check its verified final commit and the five task files. The tool also includes the native run receipt.
+
 The task defines the actual deliverables and quality requirements. Record your final run references,
 source/output identifiers and limitations in the native handoff. After `submit`, identify its
 commit in the Classroom submission alongside your fork's **base** URL. Do not edit the
 handoff locally merely to add its own commit hash (a file cannot name its containing future hash).
-When the trainer assigns this route or enables conversation assessment, follow SESSION_RECORD.md to preserve your genuine Codex session. This starter does
+When the trainer assigns this route, follow SESSION_RECORD.md to preserve your genuine Codex session. This starter does
 not promise that automated grading is ready.
 
 The practice table and `outputs/connection-smoke.json` may remain as ungraded connection evidence.

@@ -78,9 +78,11 @@ These are the group's, not engineering choices. How you meet them is yours.
 7. **The list is read from the group's capacity: 4 returns for every 100 scored.** Count the
    hundreds on the returns the list is read from: when you judge a candidate on 2023, the 2023
    returns that have a closed result; when you give the group its list, the 2024 returns. For
-   example, on 500 scored returns the threshold is the score of the 20th return. The list never holds more
-   returns than the capacity: when returns share the score at the cut, you break the tie, and you
-   write down how the group chooses between them.
+   example, on 500 scored returns the capacity threshold is the score of the 20th return. Calculate
+   that threshold even if you use a stricter cutoff. A shorter list is acceptable when you show,
+   using the 2023 results, how the stricter cutoff changes the errors that matter to the group.
+   The list never holds more returns than the capacity: when returns share the score at the cut,
+   you break the tie, and you write down how the group chooses between them.
 8. **Nothing you write makes a finding about a taxpayer.** The explanation says what moved a score.
 
 ## What the group asks of you
@@ -93,8 +95,8 @@ Work toward these connected outcomes. Choose the implementation yourself.
    reason and its timing; name the columns you leave out, in one line. Handle empty amounts so that a
    missing amount and a true zero stay different.
 3. **Train and record two candidates.** Record each as its own run; compare them from the runs,
-   beside the accuracy they must beat. The notebook's given cell writes `outputs/runs.csv` from
-   the runs.
+   beside the accuracy they must beat. Call the notebook's export helper with the two run IDs from this execution to write
+   `outputs/runs.csv`.
 4. **Set the group's list.** On the 2023 returns, count each candidate's correct and wrong predictions of
    both kinds, with precision and recall. Write which error costs more **for this group**, and why.
    Choose the candidate and the threshold by that sentence, read within the group's capacity
@@ -122,10 +124,48 @@ Your public fork's `main` branch must contain, in its `week-04/day-05/` folder:
 - `notebook.py`: readable notebook source with your implementation and its checks.
 - `SUBMISSION.md`: your report to the group, under its headings.
 - `outputs/runs.csv`: your two candidates' runs as read back from MLflow, written by the
-  notebook's given cell. It keeps only the run ID, the run name, the parameters recorded (the
+  notebook's export helper. It keeps only the run ID, the run name, the parameters recorded (the
   settings, split and measure) and the metrics: never your user name or a notebook path.
+  Include `metrics.tn`, `metrics.fp`,
+  `metrics.fn`, `metrics.tp`, `metrics.precision` and `metrics.recall` for each candidate's
+  final 2023 flags. Use these exact metric names when logging to MLflow (omit the `metrics.`
+  prefix in the logging call). Use distinct run names to identify the candidates on replay.
+- `outputs/holdout_predictions.csv`: one row per eligible 2023 return per candidate. Use columns
+  `run_id,return_id,change_score,selected,actual_change`. Write the positive-class score and
+  final flag used in that candidate's evaluation, joined to the true outcome by return ID.
+  Write both binary columns as 0 or 1. A value of `actual_change=1` means a closed examination with change.
 - `outputs/new_returns_list.csv`: the 500 new returns with `return_id`, the chosen candidate's
-  score and whether the return is on the list.
+  score and whether the return is on the list. Use columns `return_id,change_score,selected`,
+  score order with your tie rule, and 0 or 1 for the final flag. Name its candidate run ID in the
+  report. Write both prediction exports directly from the arrays used to evaluate or serve the
+  models, at full score precision. A comparison at another cutoff may be reported separately.
+
+Include a notebook-generated check table in the Friday report. For the baseline, show the tax
+year(s) and eligible row count actually used to learn the majority class and to measure its
+accuracy. For each candidate on the 2023 holdout and the selected candidate on the 2024 batch,
+show the batch size, capacity-score cutoff, number strictly above it, number equal to it, and
+number actually flagged by your final policy. Count the flags from the predictions used for
+evaluation or export. Generate these numbers from the run that produced the submitted files.
+If your policy selects fewer than capacity, keep the capacity cutoff in the table and explain
+the difference using your held-out results.
+
+### Reproduce the submitted results
+
+1. Read fixed versions of both supplied tables. In Catalog Explorer, a Delta table's History
+   shows its version; in the notebook, use that version when reading the table (for example
+   `spark.read.option("versionAsOf", version).table(table_name)`). If the supplied object
+   does not expose time travel, get the trainer's immutable input snapshot and record its
+   identifier. Set the input row order, seeds, tie rule and dependency versions your run needs.
+2. Commit the finished notebook source before the evidence run. Run that source top to bottom in
+   Databricks with the pinned inputs and a fresh pair of MLflow runs. Capture their IDs directly
+   from the run objects. Write the exports and checks from this execution. A replay starts from
+   the input tables and can regenerate the outputs in a clean folder and a separate experiment.
+3. Under **Files and limits**, give the full source commit SHA, both input versions or snapshot
+   identifiers, Python and package versions, the chosen run ID, and the steps/settings needed
+   for a trainer to replay. Commit the report and exports. Check on GitHub that the bytes of
+   `notebook.py` are identical at the source and final submission commits. If you change the
+   notebook, repeat from step 2. A replay may create new run IDs; match the two candidates by
+   run name, then compare the cases, scores, flags and metrics.
 
 Write two kinds of reason in full in `SUBMISSION.md`: for the threshold, which error costs this
 group more and how that set the threshold; and for each technique choice, its reasons. Every

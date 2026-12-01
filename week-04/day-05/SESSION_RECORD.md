@@ -1,16 +1,28 @@
 # Save the Codex work that produced your Databricks submission
 
-Follow this procedure when the trainer assigns the Codex route or enables conversation
-assessment. The trainer controls Ownership and Trait settings in the assessment Engine;
-choosing a tool does not let a learner opt into or out of assessment. For the browser-only
-route without Codex, the trainer disables those checkpoints. Use this procedure instead of
-the standing guide's local-code commit step.
+Use this procedure when your trainer assigns a recorded Codex session. Before work starts,
+your trainer will tell you which checkpoints count toward your cohort grade and feedback.
+An administrator applies those settings. Follow the browser instructions in START_HERE.md
+when assigned the browser-only route. For the recorded route, use the steps below in
+place of the standing guide’s local-code commit step.
 Your notebook and handoff are authored in Databricks. The Workstation only records the genuine
 Codex conversation and pulls unchanged platform exports. Use the public fork created in START_HERE.md. Never commit credentials or unrelated personal conversations.
 
-For this optional route, complete steps 1–2 before starting work and steps 3–5 after each
-practice or final submission. Step 6 is only for the completed task. Entire is the recorder
-that preserves your original conversation; its checkpoint is a saved record, not a task score.
+Use a separate checkout and a new primary Codex session for practice and for the assessed task. The assessment service can discover all advertised checkpoint refs in the destination repository, including older weeks. Before practice, make an isolated copy from your fork and give it a **local-only** Git destination. In a Workstation terminal:
+
+```sh
+practice_dir=$(mktemp -d)
+git init --bare "$practice_dir/checkpoints.git"
+git clone --single-branch --no-tags --branch main YOUR-FORK-URL "$practice_dir/work"
+git -C "$practice_dir/work" remote set-url origin "$practice_dir/checkpoints.git"
+git -C "$practice_dir/work" push origin HEAD:refs/heads/main
+cd "$practice_dir/work/week-04/day-05"
+git remote -v
+```
+
+Confirm both addresses point to the local practice destination. The Databricks `practice` command separately writes only the synthetic connection output to your configured GitHub fork. Complete steps 1–5 for practice. Keep its recorder files and Git refs in the local practice destination.
+
+Before assessed work, use a separate checkout of your instructor-approved fork. Inspect `git remote -v` and run `git ls-remote origin 'refs/heads/entire/checkpoints/*' 'refs/entire/checkpoints/*'`. If it lists existing checkpoints, leave them intact and contact the instructor before recording. The instructor can arrange a suitable destination or select a specific verified session in the private pilot. A fresh checkout of the same remote still exposes its older refs. In the assessed checkout repeat setup and start a new primary session. Step 6 applies only to the completed task.
 
 ## 1. Install the tested recorder in your Workstation
 
@@ -35,10 +47,12 @@ expected = next(line.split()[0] for line in (p/'checksums.txt').read_text().spli
 assert hashlib.sha256((p/'release.tar.gz').read_bytes()).hexdigest() == expected, 'Download checksum mismatch'
 PY
 tar -xzf .tools/entire/release.tar.gz -C .tools/entire
-.tools/entire/entire version
+export PATH="$PWD/.tools/entire:$PATH"
+command -v entire
+entire version
 ```
 
-Continue only if the checksum passed and the version is 0.13.4. A download or version error is
+Continue only if the checksum passed, command -v printed your Friday folder’s .tools/entire/entire, and the version is 0.13.4. A download or version error is
 an environment issue; send the facilitator the failing command, without tokens.
 
 ## 2. Enable recording before starting Codex
@@ -46,8 +60,9 @@ an environment issue; send the facilitator the failing command, without tokens.
 ```sh
 .tools/entire/entire enable --agent codex --local --checkpoint-backend branch --absolute-git-hook-path --telemetry=false
 python3 - <<'PY'
-import json, pathlib
-p = pathlib.Path('.entire/settings.local.json')
+import json, pathlib, subprocess
+repo = pathlib.Path(subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True).strip())
+p = repo / '.entire' / 'settings.local.json'
 settings = json.loads(p.read_text())
 settings['redaction'] = {'pii': {'enabled': True, 'email': True, 'phone': True}}
 p.write_text(json.dumps(settings, indent=2) + '\n')
@@ -59,14 +74,17 @@ The recorder must be enabled. Do not commit `.entire/settings.local.json`, crede
 receipts. Never put tokens, passwords or sign-in codes into Codex. The recorder's automatic
 redaction is an additional check, not a reason to include secrets.
 
-Start **Codex CLI in your fork's `week-04/day-05/` folder** (`codex`). Complete the ungraded native round trip
-in OPTIONAL_TOOLS.md. For the actual Challenge, start or resume Codex here again. Keep your own
-instructions, observations and decisions in that real conversation.
+The Codex hooks call `entire` by name. Start Codex in this same terminal. If you open another terminal, return to the Friday folder, run `export PATH="$PWD/.tools/entire:$PATH"` again, then check `command -v entire` and `entire version` before launching Codex.
+
+Start **Codex CLI in your fork's `week-04/day-05/` folder** (`codex`). In the interactive Codex session, open `/hooks`. Review the Entire hooks installed for this fork and approve them there if the client lists them as pending. A fresh setup of this version reported seven hooks requiring approval. Use your ungraded practice session to verify capture before starting the assessed work. If capture fails, contact the facilitator. Use the manual attach steps below only when the original session is available and its prompts and replies can be verified.
+
+Complete the ungraded native round trip
+in OPTIONAL_TOOLS.md. For the actual Challenge, start or resume Codex here again. Use a separate session for the assigned task. Keep your work prompts, the replies you see, and your own observations and reasons together. When a choice affects the outcome, explain what you decided and why before relying on it.
 
 ## 3. Finish the native submission, then save its conversation
 
-After `databricks_platform.py submit` reports `verified: true`, note its native commit SHA.
-Exit Codex. In the same Workstation terminal:
+For the assessed task, after `databricks_platform.py submit` reports `verified: true`, note its native commit SHA.
+Exit Codex. For practice, the local origin contains the practice base, and the native connection artifact stays on your configured fork. In the same Workstation terminal:
 
 ```sh
 git pull --ff-only origin main
@@ -94,14 +112,22 @@ Do not amend the native submission or force-push.
 ```sh
 .tools/entire/entire checkpoint list
 .tools/entire/entire checkpoint explain YOUR-CHECKPOINT-ID --full --no-pager
+```
+
+Use the checkpoint ID printed by attach/list. Check the original prompts and replies, their
+order and the native operation context. The checkpoint branch of your public fork is readable
+by anyone. Check that it contains only this synthetic course task. If turns are missing or
+the record contains credentials, private conversations or unrelated work, stop before pushing
+and contact the facilitator privately. Report the failing step without sharing sensitive text.
+
+For practice, confirm again that origin points to the local bare destination. For assessed work, confirm the instructor-approved sharing route before sending any record. After checking both destination and contents, push:
+
+```sh
 git push origin main
 git push origin entire/checkpoints/v1
 ```
 
-Use the checkpoint ID printed by attach/list. Inspect that it contains your instructions,
-Codex's replies and the native operation context. Do not proceed if the recorder reports zero
-turns, cannot find the transcript, or the push fails. If you discover a credential in the record,
-do not push; ask the facilitator to help remove it safely.
+If a push fails, tell the facilitator which command failed.
 
 ## 5. Confirm the remote record
 
@@ -112,9 +138,9 @@ git rev-parse FETCH_HEAD
 git rev-parse HEAD
 ```
 
-The first two hashes must match: the checkpoint branch reached GitHub. Open your public
+The first two hashes must match: the checkpoint branch reached the selected destination. For practice, verify the local bare destination and leave the record there. For the assessed route, open your public
 fork in GitHub and select `entire/checkpoints/v1` to confirm the checkpoint files are there.
-The last hash is your final submission commit, which includes the capture link. Your native
+The last hash is your capture-link commit, which includes the capture link. Your native
 run receipt still names the successful Databricks run.
 
 **For the connection walkthrough, stop here. Do not turn in the practice result.** Return to
