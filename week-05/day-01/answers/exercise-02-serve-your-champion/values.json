@@ -1,0 +1,14 @@
+{
+ "model": "course.learner_NN.case_selection_model",
+ "endpoint": "learner-NN-case-selection",
+ "champion": "1",
+ "typed": "1",
+ "found": {
+  "entity": "course.learner_NN.case_selection_model",
+  "version": "1",
+  "size": "Small",
+  "scale_to_zero": true,
+  "ready": "READY",
+  "update": "NOT_UPDATING"
+ }
+}
