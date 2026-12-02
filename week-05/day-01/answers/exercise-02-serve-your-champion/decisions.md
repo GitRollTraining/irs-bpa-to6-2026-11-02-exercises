@@ -26,7 +26,7 @@ For the trainer. Exercise 2, "Serve your champion version on an endpoint, and no
 
 - **The answer.** Lines such as `21:00 UTC: NOT_READY, update IN_PROGRESS`, one for each run of cell 4, and last `READY, update NOT_UPDATING`. After a restart, cell 4 starts its notes again (it no longer stops when `seen` is missing; cells 1 and 2 are run again first).
 - **Reason.** "After you click Create, the page shows the endpoint's state as Not Ready." (the day's curated file, § 3) The workspace's state has two parts: `ready` (NOT_READY, then READY) and `config_update` (IN_PROGRESS while the endpoint is made, then NOT_UPDATING).
-- **The text cell.** Not checked. It asks about the learner's own work, as the third question after the exercise does. A good answer names an application and a moment, such as: "The case workbench's case page asks it when an examiner opens a case, for the score of that one return."
+- **The text cell.** Not checked. It asks "Which application in your work would ask such an endpoint, and when?", the third question after the exercise. A good answer names an application and a moment, such as: "The case workbench's case page asks it when an examiner opens a case, for the score of that one return."
 - **Not ready, or failed.** 15 minutes after Create is this exercise's limit, about twice the 8 minutes of the course's run; `UPDATE_FAILED` or a permission message also sends the learner to the trainer, who names the spare endpoint. Cell 5 then still prints `Not yet:`; the learner goes on to the questions.
 - **A wrong setting.** Deleted and created again (the exercise's "If a setting is wrong"); `check.py` names that section. The menu's place is trainer gap 2 in the block.
 

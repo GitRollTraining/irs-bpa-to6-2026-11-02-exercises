@@ -133,7 +133,7 @@ If **Create** shows a message about a permission, tell the trainer. Then go to "
 ### Step 4. Note its state until it is ready
 
 1. Run cell 4. It reads your endpoint's state now and adds a line to your notes. The time is in UTC, not your local time. You should see `NOT_READY, update IN_PROGRESS`. The first word is the state. After `update`, `IN_PROGRESS` means Databricks is still making the endpoint; `NOT_UPDATING` means it is done.
-2. While you wait, write in the text cell under cell 4: which application in your own work would ask an endpoint like this one, and when? Cell 5 does not check it.
+2. While you wait, write in the text cell under cell 4: Which application in your work would ask such an endpoint, and when? Cell 5 does not check it.
 3. Run cell 4 again every two or three minutes. You should see one more line each time.
 4. Stop when the last line shows `READY, update NOT_UPDATING`. In the course's test run, this took about 8 minutes.
 
@@ -151,7 +151,7 @@ seen.append(f"{datetime.now(timezone.utc):%H:%M} UTC: {endpoint.state.ready.valu
 print("\n".join(seen))
 ```
 
-Notebook text cell, under cell 4: which application in your own work would ask an endpoint like this one, and when.
+Notebook text cell, under cell 4: Which application in your work would ask such an endpoint, and when?
 
 ### Step 5. Check
 
@@ -213,7 +213,7 @@ print(batch_once_a_night or "Write your sentence between the quotes.")
 ### Afterwards, together
 
 1. Why does a request to an endpoint that has scaled to zero wait?
-2. Why is scale to zero fine for this class and not advised for production?
-3. Which application in your own work would ask an endpoint like this one, and when?
+2. Why is scale to zero fine here, not in production?
+3. Which application in your work would ask such an endpoint, and when?
 
 The answer, after you try: [`answers/exercise-02-serve-your-champion`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-05/day-01/answers/exercise-02-serve-your-champion).
