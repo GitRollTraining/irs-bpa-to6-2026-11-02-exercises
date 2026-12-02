@@ -1,0 +1,15 @@
+{
+ "model": "course.learner_NN.case_selection_model",
+ "endpoint": "learner-NN-case-selection",
+ "last_good": "1",
+ "new": "2",
+ "champion": "1",
+ "description": "Version 2 is not in use. The case review team found that it missed 5 returns with an empty deduction line that version 1 selected. champion is back on version 1, and the endpoint serves version 1.",
+ "i_expect": "1",
+ "found": {
+  "version": "1",
+  "pending": null,
+  "ready": "READY",
+  "update": "NOT_UPDATING"
+ }
+}
