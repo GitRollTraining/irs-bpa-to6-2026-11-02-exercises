@@ -156,12 +156,13 @@ Monday to Thursday run in the class's Databricks workspace, from your Git folder
 
 ## Week 5
 
-Monday to Thursday run in the class's Databricks workspace, from your Git folder of this repository. Pull it at the start of each day.
+Monday to Thursday run in the class's Databricks workspace, from your Git folder of this repository. Pull it at the start of each day. On Wednesday, exercises 2 and 3 run on your Workstation instead, in VS Code, from your clone of this repository: pull it there too.
 
 | Day | Notebook | Exercises |
 |---|---|---|
 | 1 | [Three exercise notebooks](week-05/day-01/README.md) | [The week 4 model put in the catalog, served, and asked about one return](week-05/day-01/README.md) |
 | 2 | [Three exercise notebooks](week-05/day-02/README.md) | [The model called from Python, the call's contract, and a call that fails](week-05/day-02/README.md) |
+| 3 | [Three exercise notebooks](week-05/day-03/README.md) | [A second version promoted and rolled back, then the score and its explanation on the case page](week-05/day-03/README.md) |
 
 ## When an exercise needs AI access
 
