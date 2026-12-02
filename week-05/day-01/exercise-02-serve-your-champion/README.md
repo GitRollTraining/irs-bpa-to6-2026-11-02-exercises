@@ -41,7 +41,7 @@ You should see three lines from cell 2:
 2. `The alias champion names version 1`, or another number if your model has more versions.
 3. `Name your endpoint: learner-07-case-selection`.
 
-If you attach the notebook again later, for example after the break, do items 1 to 5 again in order. Your endpoint stays on the Serving page. Your notes in cell 4 start again.
+If you attach the notebook again later, for example after the break, do items 1 to 5 again in order. Then run cell 3 again: the restart clears its number, and cell 5 checks it. Your endpoint stays on the Serving page. Your notes in cell 4 start again.
 
 Notebook install cell:
 
@@ -175,11 +175,13 @@ Do this if one of these is true: cell 4 still shows `NOT_READY` 15 minutes after
 
 1. Tell the trainer.
 2. Write down the name of the spare endpoint that the trainer gives you. The spare endpoint serves the same course model, and you send your requests to it in the next exercise.
-3. Go on to the questions after the exercise. Cell 5 checks only your own endpoint, so it still prints `Not yet:`.
+3. Go on to the section "Afterwards, together", at the end of this exercise. Cell 5 checks only your own endpoint, so it still prints `Not yet:`.
 
 ### If a setting is wrong
 
-Do this if cell 5 says that your endpoint serves another model or version, or that its size or scale to zero is wrong. You cannot fix it in place in this exercise: you delete the endpoint and create it again.
+If cell 5 says to type the version number in cell 3, the wrong setting is in cell 3, not on the endpoint. Type the number that cell 2 printed for champion in cell 3. Run cell 3. Run cell 5.
+
+If cell 5 says that your endpoint serves another model or version, or that its size or scale to zero is wrong, do the steps below. You cannot fix the endpoint in place in this exercise: you delete it and create it again.
 
 1. On the **Serving** page, click your endpoint's name.
 2. On your endpoint's page, open the menu at the top right (the three dots).
