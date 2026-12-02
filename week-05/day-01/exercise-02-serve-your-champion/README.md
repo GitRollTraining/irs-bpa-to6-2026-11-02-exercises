@@ -116,7 +116,7 @@ The day's reading gives the steps:
 6. Select your model, `course.learner_NN.case_selection_model` with your number. The endpoint serves a model that is registered in the catalog.
 7. In the box for the version, which shows after you select the model, select the number you typed in cell 3. The endpoint serves the version you select. It does not follow the alias by itself.
 8. Under **Compute scale-out**, select **Small**. Scale-out is how many requests the endpoint answers at the same time. Small answers up to 4, enough for you.
-9. Select **Scale to zero**. While no request comes, the endpoint scales down and runs no compute. The next request then waits while it scales back up.
+9. Select **Scale to zero**. While no request comes, the endpoint scales to zero. The next request then waits while it scales back up.
 10. Leave every other setting as the page gives it.
 11. Click **Create**.
 
