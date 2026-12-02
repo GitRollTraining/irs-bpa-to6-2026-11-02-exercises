@@ -158,7 +158,7 @@ print(get_score(case))
 ### Afterwards, together
 
 1. Why read the status code before the score?
-2. What did the endpoint need from your call that Query endpoint gave it for you?
-3. What can go wrong with this call that could not go wrong with a function in your own notebook?
+2. What did the endpoint need that Query endpoint sent for you?
+3. What can go wrong here that cannot in your own function?
 
 The answer, after you try: [`answers/exercise-01-call-from-python`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-05/day-02/answers/exercise-01-call-from-python).

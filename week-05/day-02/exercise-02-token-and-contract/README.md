@@ -200,8 +200,8 @@ check.run_test(test_score_contract, r)
 
 ### Afterwards, together
 
-1. Why is a token in a secret safer than one in a cell, and what does the secret still not stop?
-2. Why write the contract down when the call already works?
-3. What would a test that checks only for status 200 let through?
+1. Why is a secret safer than a cell, and what does it not stop?
+2. Why write the contract when the call works?
+3. What does a test of status 200 alone let through?
 
 The answer, after you try: [`answers/exercise-02-token-and-contract`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-05/day-02/answers/exercise-02-token-and-contract).

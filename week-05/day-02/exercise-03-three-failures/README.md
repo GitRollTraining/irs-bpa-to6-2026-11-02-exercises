@@ -232,8 +232,8 @@ print(whose_fault or "Write your answer between the quotes.")
 
 ### Afterwards, together
 
-1. Why does the timeout give you no status code to read?
-2. Why must the status code be checked before the score is read?
-3. Which of the three failures would you report to the endpoint's owner, and why?
+1. Why does a timeout leave no status code?
+2. Why check the status code before the score?
+3. Which failure goes to the endpoint's owner, and why?
 
 The answer, after you try: [`answers/exercise-03-three-failures`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-05/day-02/answers/exercise-03-three-failures).
