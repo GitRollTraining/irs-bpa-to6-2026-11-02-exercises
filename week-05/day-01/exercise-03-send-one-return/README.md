@@ -28,7 +28,15 @@ The two scores are for the given return and for the return with one changed valu
 - `check.py`, given code beside this notebook. Cell 3 runs it.
 - An endpoint that serves the course's model. Your endpoint from exercise 2 is not needed: the trainer's spare endpoint serves the same model, and the trainer writes its name in the chat.
 
-**Start from:** this notebook as the course gives it, attached to the compute the trainer names, and an endpoint whose state is Ready. New here: the signature and a JSON body.
+**Start from:** this notebook, pulled today, as the course gives it, attached to the compute the trainer names, and an endpoint whose state is Ready. New here: the signature and a JSON body.
+
+### Before step 1. Pull today's files
+
+**Why:** the course changes exercises between days, and only a pull brings in the current version.
+
+In your Git folder of the course, open the branch menu, then choose **Pull**.
+
+You should see: this exercise's folder, `week-05/day-01/exercise-03-send-one-return`, named exactly as in this README, and its notebook, `exercise.ipynb`, in it.
 
 ### Step 1. Send the given return
 

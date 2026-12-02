@@ -25,7 +25,15 @@
 - `supply.py` and `check.py`, given code beside this notebook. Cell 2 runs `supply.py`. Cell 5 runs `check.py`.
 - A spare endpoint that the trainer started before class. The trainer gives you its name if yours does not become ready.
 
-**Start from:** this notebook as the course gives it, attached to the compute the trainer names. Cell 2 makes sure that your model, `course.learner_NN.case_selection_model`, has a version with the alias champion. If no version has it, cell 2 registers the course's model (the model week 4 trained) and gives it champion, so no earlier exercise is needed. New here: an endpoint and its state.
+**Start from:** this notebook, pulled today, as the course gives it, attached to the compute the trainer names. Cell 2 makes sure that your model, `course.learner_NN.case_selection_model`, has a version with the alias champion. If no version has it, cell 2 registers the course's model (the model week 4 trained) and gives it champion, so no earlier exercise is needed. New here: an endpoint and its state.
+
+### Before step 1. Pull today's files
+
+**Why:** the course changes exercises between days, and only a pull brings in the current version.
+
+In your Git folder of the course, open the branch menu, then choose **Pull**.
+
+You should see: this exercise's folder, `week-05/day-01/exercise-02-serve-your-champion`, named exactly as in this README, and its notebook, `exercise.ipynb`, in it.
 
 ### Step 1. Install, then find your model and your endpoint's name
 

@@ -26,11 +26,19 @@
 - `course.returns.model_train`, the course's made-up training set in Unity Catalog.
 - `supply.py` and `check.py`, given code beside this notebook. Cell 2 runs `supply.py`. Cell 6 runs `check.py`.
 
-**Start from:** this notebook as the course gives it, attached to the compute that the trainer names at the start of class. Your week 4 run logged its model without a model signature. The day's reading says why that matters:
+**Start from:** this notebook, pulled today, as the course gives it, attached to the compute that the trainer names at the start of class. Your week 4 run logged its model without a model signature. The day's reading says why that matters:
 
 > Unity Catalog enforces concrete type definitions for all registered models and will reject models without proper signatures.
 
 A concrete type definition is a stated type for each input, such as number or text. So cell 2 trains the week 4 model again, the same way, and logs it with a signature in a new run of your own. You register that run, not your week 4 run. New here: a version and its alias.
+
+### Before step 1. Pull today's files
+
+**Why:** the course changes exercises between days, and only a pull brings in the current version.
+
+In your Git folder of the course, open the branch menu, then choose **Pull**.
+
+You should see: this exercise's folder, `week-05/day-01/exercise-01-register-your-model`, named exactly as in this README, and its notebook, `exercise.ipynb`, in it.
 
 ### Step 1. Install, then get your run
 
