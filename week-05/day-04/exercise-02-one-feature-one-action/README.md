@@ -142,7 +142,7 @@ print(check.in_notebook(globals()))
 
 ### Finished early?
 
-1. In cell 3, type a feature whose share was near 0 in step 3, such as `wages_amt`.
+1. In cell 3, type a feature whose share was near 0 in step 3.
 2. Run cell 3.
 
 Can you write that this feature has not drifted?
