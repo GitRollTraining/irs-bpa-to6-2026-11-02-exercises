@@ -21,7 +21,15 @@ It checks your prediction in cell 3. It cannot see your screen. It checks that c
 - `supply.py` (the course's copy of `get_score`, as written on Tuesday) and `check.py`, beside this notebook.
 - The class's token, in a secret: a value that code reads by name. Its scope is the named collection of secrets that holds it.
 
-**Start from:** this notebook, attached to the compute the trainer names. No earlier exercise is needed.
+**Start from:** this notebook, pulled today, as the course gives it, attached to the compute the trainer names. No earlier exercise is needed.
+
+### Before step 1. Pull today's files
+
+**Why:** the course changes exercises between days, and only a pull brings in the current version.
+
+In your Git folder of the course, open the branch menu, then choose **Pull**.
+
+You should see: this exercise's folder, `week-05/day-04/exercise-01-twenty-calls-your-verdict`, named exactly as in this README, and its notebook, `exercise.ipynb`, in it.
 
 ### Step 1. Wake your endpoint
 

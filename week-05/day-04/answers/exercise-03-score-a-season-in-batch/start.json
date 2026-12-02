@@ -1,0 +1,14 @@
+{
+ "season_rows": 1000000,
+ "expected_rows": null,
+ "schema": "learner_NN",
+ "table": "course.learner_NN.season_scores",
+ "table_rows": null,
+ "table_columns": null,
+ "feature": "",
+ "share": null,
+ "in_2022": "",
+ "compared": [],
+ "agree": null,
+ "why": ""
+}

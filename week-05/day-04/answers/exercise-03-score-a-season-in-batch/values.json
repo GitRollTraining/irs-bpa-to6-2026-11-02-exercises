@@ -1,0 +1,45 @@
+{
+ "season_rows": 1000000,
+ "expected_rows": 1000000,
+ "schema": "learner_07",
+ "table": "course.learner_07.season_scores",
+ "table_rows": 1000000,
+ "table_columns": [
+  "case_id",
+  "tax_year",
+  "predicted",
+  "probability_yes"
+ ],
+ "feature": "withholding_amt",
+ "share": 0.6014571538457333,
+ "in_2022": "In 2022 the average withholding_amt is higher than in 2020 and 2021, by about 0.6 of the 2020 and 2021 average.",
+ "compared": [
+  {
+   "case_id": 5099836,
+   "twin": "no",
+   "endpoint": "no"
+  },
+  {
+   "case_id": 5147350,
+   "twin": "yes",
+   "endpoint": "yes"
+  },
+  {
+   "case_id": 5384920,
+   "twin": "no",
+   "endpoint": "yes"
+  },
+  {
+   "case_id": 5527462,
+   "twin": "yes",
+   "endpoint": "yes"
+  },
+  {
+   "case_id": 5670004,
+   "twin": "no",
+   "endpoint": "yes"
+  }
+ ],
+ "agree": 3,
+ "why": "The twin is another fit: it learned from the 2020 and 2021 rows of the season with no regularization, while the endpoint serves version 1, which scikit-learn fitted on course.returns.model_train with C=1."
+}
