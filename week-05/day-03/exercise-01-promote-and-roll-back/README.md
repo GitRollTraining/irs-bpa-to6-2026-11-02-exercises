@@ -6,7 +6,9 @@
 
 **Where you work:** this notebook, `week-05/day-03/exercise-01-promote-and-roll-back/exercise.ipynb`, then Catalog Explorer, both in Databricks. The notebook is in the course's Git folder, your copy of the course's files in Databricks. To get today's files, click the branch name beside the notebook's name. Then click **Pull**.
 
-**Done when:** on your model's page in Catalog Explorer, version 1 has the alias champion and version 2 has your reason. Your endpoint serves version 1. Cell 7 prints `Done:` when these are true and cell 5 holds the right prediction.
+**Done when:** Version 1 has champion, version 2 holds your reason, and your endpoint serves version 1.
+
+Cell 7 prints `Done:` when these are true and cell 5 holds the right prediction.
 
 **What you change:** two values only: your schema in cell 1 and your prediction in cell 5.
 

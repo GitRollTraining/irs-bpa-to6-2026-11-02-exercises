@@ -10,7 +10,7 @@
 
 **Cells:** "cell N" is the code cell whose first line is `# N.`. A `%cd` line moves a cell into this folder.
 
-**Done when:** cell 4, the check, prints `Done:`. In your browser, the page of CS-2026-0002 shows your endpoint's value as Selection score.
+**Done when:** Cell 4 prints Done: and the page of CS-2026-0002 shows your endpoint's value as Selection score.
 
 **Optional part:** Finished early? Compare the value of a second case's page with CS-2026-0002's.
 
