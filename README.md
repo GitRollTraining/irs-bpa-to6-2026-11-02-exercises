@@ -162,8 +162,8 @@ Monday to Thursday run in the class's Databricks workspace, from your Git folder
 |---|---|---|
 | 1 | [Three exercise notebooks](week-05/day-01/README.md) | [The week 4 model put in the catalog, served, and asked about one return](week-05/day-01/README.md) |
 | 2 | [Three exercise notebooks](week-05/day-02/README.md) | [The model called from Python, the call's contract, and a call that fails](week-05/day-02/README.md) |
-| 4 | [Two exercise notebooks](week-05/day-04/README.md) | [The served model watched: the endpoint's health, and drift in one feature](week-05/day-04/README.md) |
 | 3 | [Three exercise notebooks](week-05/day-03/README.md) | [A second version promoted and rolled back, then the score and its explanation on the case page](week-05/day-03/README.md) |
+| 4 | [Two exercise notebooks](week-05/day-04/README.md) | [The served model watched: the endpoint's health, and drift in one feature](week-05/day-04/README.md) |
 
 ## When an exercise needs AI access
 
