@@ -1,0 +1,63 @@
+{
+ "averages": {
+  "filing_status": [
+   2.27,
+   2.2466666666666666
+  ],
+  "wages_amt": [
+   54719.83,
+   55840.683333333334
+  ],
+  "taxable_interest_amt": [
+   585.035,
+   598.7
+  ],
+  "other_income_amt": [
+   3778.2825,
+   3799.673333333333
+  ],
+  "total_income": [
+   59083.1475,
+   60239.056666666664
+  ],
+  "agi_amt": [
+   56189.3,
+   57193.556666666664
+  ],
+  "deduction_amt": [
+   19854.055,
+   19839.79
+  ],
+  "deduction_missing": [
+   0.0575,
+   0.056666666666666664
+  ],
+  "total_tax_amt": [
+   4033.7875,
+   4126.5633333333335
+  ],
+  "withholding_amt": [
+   3797.065,
+   6195.483333333334
+  ],
+  "tax_to_agi": [
+   0.06280925,
+   0.06310233333333334
+  ],
+  "deduction_to_agi": [
+   0.4402289999999999,
+   0.43375633333333335
+  ]
+ },
+ "record": {
+  "feature": "",
+  "training_average": null,
+  "batch_average": null,
+  "change": null,
+  "action": "",
+  "reason": "",
+  "name": "",
+  "date": ""
+ },
+ "prediction": ""
+}

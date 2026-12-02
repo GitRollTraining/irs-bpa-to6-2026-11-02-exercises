@@ -1,0 +1,138 @@
+{
+ "counted_failures": 2,
+ "burst": {
+  "endpoint": "learner-07-case-selection",
+  "start": "06:10:26",
+  "end": "06:10:26",
+  "minute": "06:10",
+  "timeout_s": 30,
+  "calls": [
+   {
+    "call": 1,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 2,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 3,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 4,
+    "broken": "a wrong token",
+    "status": 401,
+    "score_back": false
+   },
+   {
+    "call": 5,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 6,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 7,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 8,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 9,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 10,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 11,
+    "broken": "a required field left out",
+    "status": 400,
+    "score_back": false
+   },
+   {
+    "call": 12,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 13,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 14,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 15,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 16,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 17,
+    "broken": "a timeout far too short",
+    "status": null,
+    "score_back": false
+   },
+   {
+    "call": 18,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 19,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   },
+   {
+    "call": 20,
+    "broken": null,
+    "status": 200,
+    "score_back": true
+   }
+  ]
+ },
+ "request_rate": 0.32,
+ "error_rate": 0.03,
+ "p50_ms": 48,
+ "p99_ms": 210,
+ "as_expected": "yes",
+ "answering": "yes"
+}
