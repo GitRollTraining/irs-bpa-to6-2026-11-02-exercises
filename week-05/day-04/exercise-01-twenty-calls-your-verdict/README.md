@@ -19,7 +19,7 @@ It checks your prediction in cell 3. It cannot see your screen. It checks that c
 - Your endpoint, `learner-NN-case-selection` (NN is your number). The trainer also names a spare endpoint that serves the same model.
 - `course.returns.model_train`, a made-up training set in Unity Catalog. Cell 2 loads twenty returns for cell 4.
 - `supply.py` (the course's copy of `get_score`, as written on Tuesday) and `check.py`, beside this notebook.
-- The class's token, in a secret: a value that code reads by name. Its scope is the group that holds it.
+- The class's token, in a secret: a value that code reads by name. Its scope is the named collection of secrets that holds it.
 
 **Start from:** this notebook, attached to the compute the trainer names. No earlier exercise is needed.
 
@@ -75,7 +75,7 @@ Second rule: what the error rate counts (the day's reading):
 
 > A call your code times out, with no response, is in this training's reading not counted.
 
-The burst's timeout is one thousandth of a second, so that call stops before it reaches the endpoint. A 401 or 403 is a 4xx. If your screen shows another number, `as_expected` is `"no"`: a good result.
+The burst's timeout is one thousandth of a second, so your code gives up on that call before a response comes back. A 401 or 403 is a 4xx. If your screen shows another number, `as_expected` is `"no"`: a good result.
 
 1. In cell 3, type your number in place of `None`.
 2. Run cell 3.
@@ -110,10 +110,10 @@ print(supply.describe(burst))
 1. In the left sidebar, click **Serving**. This page is the Serving UI.
 2. Click your endpoint's name.
 3. Click the **Metrics** tab.
-4. Find the burst's minute on the request rate chart: the point where it jumps up to about twenty calls. Cell 2's single call is a small point a few minutes before it. The chart can show your local time, not UTC.
+4. Find the burst's minute on the request rate chart: the point where it jumps up: about 0.33 a second, for twenty calls in one minute. Cell 2's single call is a small point a few minutes before it. The chart can show your local time, not UTC.
 5. Hold the pointer on each chart at that point. Read the value as the chart shows it.
 
-Each point is one minute. If a point covers more, choose a shorter time range on the tab. You should see small decimals: each rate is the calls in one minute divided by 60 (the day's reading).
+If a point covers more than one minute, choose a shorter time range on the tab. You should see small decimals: each rate is the calls in one minute divided by 60 (the day's reading).
 
 If a chart does not show the burst yet, wait one minute. Then refresh the page in the browser.
 
