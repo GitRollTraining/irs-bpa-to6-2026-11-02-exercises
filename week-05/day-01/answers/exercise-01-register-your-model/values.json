@@ -1,0 +1,10 @@
+{
+ "model": "course.learner_NN.case_selection_model",
+ "run_id": "160a44feb0ec411dbb91ffd0d20acc27",
+ "typed_run": "160a44feb0ec411dbb91ffd0d20acc27",
+ "typed_model": "course.learner_NN.case_selection_model",
+ "i_expect": "1",
+ "champion": {"version": "1", "run_id": "160a44feb0ec411dbb91ffd0d20acc27"},
+ "what_changes": "Code that loads the model by champion now loads version 2.",
+ "what_stays": "Version 1 is still version 1, with its link to its run, and the code that asks for champion is not edited."
+}

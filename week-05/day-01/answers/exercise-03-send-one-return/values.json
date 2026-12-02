@@ -1,0 +1,10 @@
+{
+ "endpoint_name": "learner-NN-case-selection",
+ "first_score": "yes",
+ "changed_field": "other_income_amt",
+ "second_score": "no",
+ "i_expect": "a message",
+ "removed_field": "deduction_to_agi",
+ "message": "Model is missing inputs ['deduction_to_agi'].",
+ "endpoint_score": "yes"
+}
