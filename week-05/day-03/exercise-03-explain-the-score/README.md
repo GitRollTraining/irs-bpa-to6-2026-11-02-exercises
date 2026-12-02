@@ -10,7 +10,7 @@
 
 **Cells:** "cell N" is the code cell whose first line is `# N.`. A `%cd` line moves a cell into this folder.
 
-**Done when:** Cell 5 prints Done:. The page shows the score and three features; a wrong token shows no score now.
+**Done when:** Cell 5 prints Done:. Score and three features show; a wrong token shows no score now.
 
 **Optional part:** Finished early? Restart with the class's token, as in step 6. Find a case whose first line under **Why this score** says "down".
 
