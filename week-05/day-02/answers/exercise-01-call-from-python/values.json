@@ -1,0 +1,10 @@
+{
+ "endpoint": "learner-07-case-selection",
+ "status": 200,
+ "body": {
+  "predictions": [
+   "no"
+  ]
+ },
+ "why": "A failed call can also send back a JSON body, so only a 200 says that the body holds a score."
+}

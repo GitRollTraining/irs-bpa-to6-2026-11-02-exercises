@@ -1,0 +1,9 @@
+# Week 5, day 2: the model called from Python, the call's contract, and a call that fails
+
+Three exercises, in order. Each runs in the class's Databricks workspace: open your Git folder of the course, pull, and open the exercise's notebook from it. Each starts from what the course gives: a made-up return in `request.json`, the class's token in a secret, and your serving endpoint or the trainer's spare endpoint, which serves the same course model. The course made up every file and every value.
+
+1. [Call your endpoint from Python, and print the status code and the score](exercise-01-call-from-python/README.md). What you do: send one return to your endpoint from Python and read the status code and the score. Where you work: the notebook `exercise-01-call-from-python/exercise.ipynb`. Done when: cell 4 prints `Done:`. [Start](exercise-01-call-from-python/) · [Answer](answers/exercise-01-call-from-python/)
+2. [Find where your call reads its token, write the call's contract, then run the given test of it](exercise-02-token-and-contract/README.md). What you do: show that your call's token comes from a secret, and write the call's contract and test it. Where you work: the notebook `exercise-02-token-and-contract/exercise.ipynb`. Done when: cell 7 prints `Done:`. [Start](exercise-02-token-and-contract/) · [Answer](answers/exercise-02-token-and-contract/)
+3. [Make the call fail three ways, and have your function return no score now for each](exercise-03-three-failures/README.md). What you do: tell three failed calls apart and have your function answer each with no score now instead of stopping. Where you work: the notebook `exercise-03-three-failures/exercise.ipynb`. Done when: cell 9 prints `Done:`. [Start](exercise-03-three-failures/) · [Answer](answers/exercise-03-three-failures/)
+
+For the trainer: each answer folder's `commands.sh` runs the exercise's check on a computer with no Databricks.

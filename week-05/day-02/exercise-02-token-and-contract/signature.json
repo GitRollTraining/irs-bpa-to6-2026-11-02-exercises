@@ -1,0 +1,65 @@
+{
+ "note": "The inputs of the course's case-selection model, as its signature lists them. The course made this copy from the model that week 4 trained; every input is required.",
+ "inputs": [
+  {
+   "name": "filing_status",
+   "type": "double",
+   "required": true
+  },
+  {
+   "name": "wages_amt",
+   "type": "double",
+   "required": true
+  },
+  {
+   "name": "taxable_interest_amt",
+   "type": "double",
+   "required": true
+  },
+  {
+   "name": "other_income_amt",
+   "type": "double",
+   "required": true
+  },
+  {
+   "name": "total_income",
+   "type": "double",
+   "required": true
+  },
+  {
+   "name": "agi_amt",
+   "type": "double",
+   "required": true
+  },
+  {
+   "name": "deduction_amt",
+   "type": "double",
+   "required": true
+  },
+  {
+   "name": "deduction_missing",
+   "type": "double",
+   "required": true
+  },
+  {
+   "name": "total_tax_amt",
+   "type": "double",
+   "required": true
+  },
+  {
+   "name": "withholding_amt",
+   "type": "double",
+   "required": true
+  },
+  {
+   "name": "tax_to_agi",
+   "type": "double",
+   "required": true
+  },
+  {
+   "name": "deduction_to_agi",
+   "type": "double",
+   "required": true
+  }
+ ]
+}

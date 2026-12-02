@@ -1,0 +1,22 @@
+{
+ "status": 200,
+ "scope_typed": "course-week-05",
+ "key_typed": "endpoint-token",
+ "token_cells": 0,
+ "contract": "Fields in: filing_status, wages_amt, taxable_interest_amt, other_income_amt, total_income, agi_amt, deduction_amt, deduction_missing, total_tax_amt, withholding_amt, tax_to_agi, deduction_to_agi.\nAll twelve are required.\nBack on success: status code 200, and a body with the score under predictions.",
+ "test": "passed",
+ "columns": [
+  "filing_status",
+  "wages_amt",
+  "taxable_interest_amt",
+  "other_income_amt",
+  "total_income",
+  "agi_amt",
+  "deduction_amt",
+  "deduction_missing",
+  "total_tax_amt",
+  "withholding_amt",
+  "tax_to_agi",
+  "deduction_to_agi"
+ ]
+}

@@ -1,0 +1,6 @@
+{
+  "dataframe_split": {
+    "columns": ["filing_status", "wages_amt", "taxable_interest_amt", "other_income_amt", "total_income", "agi_amt", "deduction_amt", "deduction_missing", "total_tax_amt", "withholding_amt", "tax_to_agi", "deduction_to_agi"],
+    "data": [[2, 33840, 1470, 22860, 58170, 56430, 25900, 0, 3969, 4230, 0.0703, 0.459]]
+  }
+}
