@@ -25,15 +25,7 @@ It checks that cell 2 holds a prediction, and that the record in cell 4 is compl
   - Version 1 is the version in use. No new version was promoted (put in use in place of version 1) after the batch's requests came in.
   - No true answers exist yet for the returns in the batch. Nobody knows yet which of them really had a problem.
 
-**Start from:** this notebook, pulled today, as the course gives it, attached to the compute the trainer names. You need nothing from an earlier exercise. To start again, put back the empty quotes `""` and `None` in cells 2, 3 and 4, as this page shows each cell. Then run the cells again from cell 1.
-
-### Before step 1. Pull today's files
-
-**Why:** the course changes exercises between days, and only a pull brings in the current version.
-
-In your Git folder of the course, open the branch menu, then choose **Pull**.
-
-You should see: this exercise's folder, `week-05/day-04/exercise-02-one-feature-one-action`, named exactly as in this README, and its notebook, `exercise.ipynb`, in it.
+**Start from:** this notebook as the course gives it, attached to the compute the trainer names. You need nothing from an earlier exercise. To start again, put back the empty quotes `""` and `None` in cells 2, 3 and 4, as this page shows each cell. Then run the cells again from cell 1.
 
 ### Step 1. Load the two sets
 
