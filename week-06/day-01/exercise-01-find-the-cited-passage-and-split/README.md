@@ -10,7 +10,7 @@
 
 **Where you work:** this notebook, `week-06/day-01/exercise-01-find-the-cited-passage-and-split/exercise.ipynb`, in your Git folder of the course in Databricks. You type in cells 2, 4 and 5, and write no code. If Genie Code, the workspace's assistant, shows **Accept & Run** in a cell, click **Reject**.
 
-**Done when:** cell 6 prints `Done:`. It needs the passage each answer cites in cell 2, and your passages table saved.
+**Done when:** cell 6 prints `Done:` once cell 2 names each cited passage and your table is saved.
 
 **Cells:** a cell's number is its `# N.` comment, not the gray number.
 

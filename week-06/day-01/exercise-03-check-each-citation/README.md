@@ -10,7 +10,7 @@
 
 **Where you work:** this notebook, `week-06/day-01/exercise-03-check-each-citation/exercise.ipynb`, in your Git folder of the course in Databricks. You type in cells 2, 4 and 6. Close each tip that Databricks shows. Databricks has its own AI helper, Genie Code. If it offers a **Quick Fix** under a cell, click **Reject**. Its fix can change what you typed.
 
-**Done when:** cell 7 prints `Done:`. It prints it when each claim of your answer has a mark, and your marks and two failure numbers for the planted answer are right. A claim that cites a passage outside the top 3 must be marked `not returned`.
+**Done when:** cell 7 prints `Done:` once every claim is marked and the planted marks and numbers are right.
 
 **Cells:** a cell's number is the `# N.` comment on its first line, not the gray number that Databricks shows.
 

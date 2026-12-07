@@ -8,7 +8,7 @@
 
 **Where you work:** this notebook, `week-06/day-01/exercise-02-create-and-search-your-index/exercise.ipynb`, in your Git folder of the course in Databricks, and Catalog Explorer. You type in cells 1, 2, 4, 5, 6 and 7. If Databricks offers a **Quick Fix** for a cell, click **Reject**.
 
-**Done when:** cell 8 prints `Done:`. Your index must be ready, with every column of your passages table. Questions 1 and 2 must each name a passage of the IRS audits page that answers them.
+**Done when:** cell 8 prints `Done:` once your index is ready and questions 1 and 2 name their passages.
 
 **Cells:** a cell's number is the `# N.` comment on its first line.
 
