@@ -31,8 +31,10 @@ is relative to that folder.
    fork's HTTPS URL, select GitHub and create the folder. Check its branch is `main`. This is a
    second Git folder beside your Git folder of the course: do the Challenge only in this one.
 4. Open `week-04/day-05/notebook.py` in that folder and select the compute named in Classroom.
-   Run its first code cell, `%pip install shap`, before anything else: it restarts Python. Its
-   setup cell names the input tables, your MLflow experiment and your own output schema (only if
+   Use the assigned serverless Python 3.12 environment. Run the runtime check first. If it
+   reports a different Python, select the assigned environment or ask the trainer for access.
+   Run `%pip install shap==0.49.1`, then `dbutils.library.restartPython()`, then the setup cell.
+   Keep the Spark and MLflow packages supplied by that environment. The setup cell names the input tables, your MLflow experiment and your own output schema (only if
    you save tables).
 
 ## 2. Try the connection (ungraded)
@@ -74,9 +76,9 @@ defines `INPUT_SCHEMA`, `CLOSED_TABLE`, `NEW_TABLE` and `EXPERIMENT`. Read the i
 descriptions in Catalog Explorer. Do not change the shared input tables.
 
 Record your runs in the experiment the setup cell names; open it from the workspace's
-**Experiments** page to see them. The notebook's given cell under heading 3 writes
-`outputs/runs.csv` from the runs, keeping only the columns the brief lists. Run it after your
-runs exist. Two warnings may show when you record a run, each with `Encountered unexpected error
+**Experiments** page to see them. The notebook's export helper under heading 3 writes
+`outputs/runs.csv` from the two run IDs you pass to it. Call it with this execution's run IDs
+after logging the metrics for both candidates. Two warnings may show when you record a run, each with `Encountered unexpected error
 during resolving tags`. They are normal: the runs are still saved. Genie Code may help if enabled; review and check its suggestions.
 
 Edit `SUBMISSION.md` in the Databricks file editor, or write it from a notebook Python cell with
@@ -85,9 +87,10 @@ file-writing pattern for your exports under `outputs/`.
 
 ## 4. Submit the completed task
 
-Review the deliverables in [CHALLENGE.md](CHALLENGE.md), then **Commit & Push** from the Git
-dialog. In GitHub, open the resulting commit and check `week-04/day-05/notebook.py`,
-`week-04/day-05/SUBMISSION.md` and both required exports in `week-04/day-05/outputs/`. Record
+Commit and push your finished notebook before the evidence run. Save that SHA, run the committed
+source as described in [CHALLENGE.md](CHALLENGE.md), then commit and push the report and exports.
+In GitHub, open the resulting commit. In `week-04/day-05/`, verify `notebook.py`, `SUBMISSION.md`,
+`outputs/runs.csv`, `outputs/holdout_predictions.csv` and `outputs/new_returns_list.csv`. Record
 that commit's full SHA. Confirm your fork is **Public** so the assessment service can read it
 without an invitation.
 

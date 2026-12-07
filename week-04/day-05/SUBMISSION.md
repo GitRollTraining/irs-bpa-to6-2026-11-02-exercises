@@ -28,12 +28,22 @@ Your sentence on which error costs more for this group, and why. For each candid
 returns: the four counts, precision and recall. The candidate and threshold you chose and how
 your sentence decided them; the group's capacity; whether returns share the score at the cut, and
 how the group chooses between them so that the list holds no more than the capacity. The 2024
-list: how many returns, and where it is.
+list: how many returns, and where it is. Give the capacity threshold for each year's eligible
+batch. If you select fewer than capacity, report your stricter cutoff and use numbers from the 2023 results
+to explain why a shorter list serves the group (for example, compare the errors at both cutoffs).
+
+### Checks from the submitted notebook
+
+Insert your notebook's table here. Show the actual years and eligible row counts for learning
+and evaluating the majority baseline. For both candidates on 2023 and the chosen candidate on
+2024, show batch size, capacity-score cutoff, counts above and equal to that cutoff, and the
+final flagged count. Name the notebook cell that produced these values.
 
 ## Why a return is on the list
 
 The top 2024 return, explained in two sentences an
-examiner can read.
+examiner can read. Give its return ID as it appears in the new list. Refer to the model's
+calculated contributions for that return and describe the main features and directions.
 
 ## Groups A and B
 
@@ -52,4 +62,6 @@ and to run) and the harm of a wrong answer, and who checks the output.
 ## Files and limits
 
 The files under `week-04/day-05/outputs/` that belong to this report (not practice files). What
-you could not check.
+you could not check. Give the full notebook source commit SHA and chosen MLflow run ID.
+List both pinned input versions, effective Python and model-library versions, seeds and tie rule,
+and the Databricks steps/settings to regenerate the three CSVs from scratch.

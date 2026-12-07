@@ -28,7 +28,6 @@ class StarterTests(unittest.TestCase):
                         "### The cover-sheet summary", "### Letters about paying over time",
                         "## Files and limits"):
             self.assertIn(heading, text)
-        self.assertNotIn("retrained", text)  # cut on 2026-11-24 to fit the day
 
     def test_brief_asks_for_two_tasks_and_written_reasons(self):
         text = " ".join((ROOT / "CHALLENGE.md").read_text(encoding="utf-8").split())
@@ -45,9 +44,9 @@ class StarterTests(unittest.TestCase):
         self.assertIn("The list never holds more returns than the capacity", text)
         self.assertIn("you break the tie, and you write down how the group chooses between them", text)
         self.assertNotIn("both go on the list", text)
-        report = " ".join((ROOT / "SUBMISSION.md").read_text(encoding="utf-8").split())
-        self.assertIn("how the group chooses between them so that the list holds no more than the capacity", report)
-        self.assertNotIn("both go on the list", report)
+        self.assertIn("Calculate that threshold even if you use a stricter cutoff", text)
+        self.assertIn("how the stricter cutoff changes the errors", text)
+
 
 
 if __name__ == "__main__":

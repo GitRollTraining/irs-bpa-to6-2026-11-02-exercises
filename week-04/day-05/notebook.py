@@ -3,13 +3,23 @@
 # MAGIC # The Harbor group's list
 # MAGIC Follow CHALLENGE.md. These headings are a starting point; implement and check each stage yourself.
 # MAGIC
-# MAGIC Run the cell below first, each time you connect: it installs SHAP, which heading 5 uses. Installing restarts
-# MAGIC Python, so run it before the setup cell, never after your work.
+# MAGIC Use the assigned serverless Python 3.12 environment. It supplies Spark, MLflow and scikit-learn.
+# MAGIC Check the runtime, install SHAP, then restart Python before setup.
 
 # COMMAND ----------
-# MAGIC %pip install shap
+import sys
+
+if sys.version_info[:2] != (3, 12):
+    raise RuntimeError(f"Select the assigned serverless Python 3.12 environment, then rerun. Current: {sys.version}")
 
 # COMMAND ----------
+# MAGIC %pip install shap==0.49.1
+
+# COMMAND ----------
+dbutils.library.restartPython()
+
+# COMMAND ----------
+# Given browser setup
 import hashlib
 from pathlib import Path
 
@@ -46,33 +56,32 @@ print({"closed": CLOSED_TABLE, "new": NEW_TABLE, "output_schema": OUTPUT_SCHEMA,
 # MAGIC %md
 # MAGIC ## 3. Train and record two candidates
 # MAGIC See CHALLENGE.md, outcome 3, and rules 5 and 6.
-# MAGIC Record each candidate as its own run in `EXPERIMENT`. Then run the given cell after yours: it writes
-# MAGIC `outputs/runs.csv` from the runs.
+# MAGIC Record each candidate as its own run in `EXPERIMENT`. Call the helper below after logging both final runs' metrics.
 
 # COMMAND ----------
 # Your work here.
 
 # COMMAND ----------
-# Given: write outputs/runs.csv from the runs as MLflow returns them. It keeps only the run ID, the run
-# name, the parameters and the metrics: MLflow's other columns hold your user name and notebook path,
-# and this file is pushed to your public fork. Only finished runs are kept; runs you delete on the
-# Experiments page are left out.
+# Given: export just this execution's two MLflow runs. Call after both are finished.
 import mlflow
+import pandas as pd
 
-_runs = mlflow.search_runs(experiment_names=[EXPERIMENT])
-if _runs.empty:
-    raise RuntimeError("No runs in EXPERIMENT yet. Call mlflow.set_experiment(EXPERIMENT) in your cell above before "
-                       "you record the two candidates, so the runs go to EXPERIMENT; then run this cell.")
-_runs = _runs[_runs["status"] == "FINISHED"]
-if _runs.empty:
-    raise RuntimeError("No finished runs in EXPERIMENT. Record the two candidates again, then run this cell.")
-if len(_runs) != 2:
-    print(f"Note: EXPERIMENT holds {len(_runs)} finished runs, not 2. Delete the trial runs on the Experiments "
-          "page, keeping your two candidates, then run this cell again.")
-_keep = ["run_id", "tags.mlflow.runName"] + sorted(c for c in _runs.columns if c.startswith(("params.", "metrics.")))
-OUTPUTS.mkdir(exist_ok=True)
-_runs[_keep].rename(columns={"tags.mlflow.runName": "run_name"}).to_csv(OUTPUTS / "runs.csv", index=False)
-print(f"Wrote outputs/runs.csv: {len(_runs)} runs, columns {', '.join(_keep).replace('tags.mlflow.runName', 'run_name')}")
+
+def export_candidate_runs(first_run_id, second_run_id):
+    experiment = mlflow.get_experiment_by_name(EXPERIMENT)
+    if experiment is None or first_run_id == second_run_id:
+        raise ValueError("Use two distinct finished runs from this experiment.")
+    rows = []
+    for run_id in (first_run_id, second_run_id):
+        run = mlflow.get_run(run_id)
+        if run.info.status != "FINISHED" or run.info.experiment_id != experiment.experiment_id:
+            raise ValueError("A candidate run is unfinished or belongs to another experiment.")
+        row = {"run_id": run_id, "run_name": run.data.tags.get("mlflow.runName")}
+        row.update({f"params.{k}": v for k, v in run.data.params.items()})
+        row.update({f"metrics.{k}": v for k, v in run.data.metrics.items()})
+        rows.append(row)
+    OUTPUTS.mkdir(exist_ok=True)
+    pd.DataFrame(rows).to_csv(OUTPUTS / "runs.csv", index=False)
 
 # COMMAND ----------
 # MAGIC %md
@@ -101,26 +110,50 @@ import pandas as pd
 try:
     import shap
 except ImportError:
-    raise ImportError("Run the `%pip install shap` cell at the top. It restarts Python, so then "
-                      "run the setup cell and your cells again, then this one.")
+    raise ImportError("Run the pinned %pip install cell at the top, then the restartPython cell. "
+                      "Rerun setup and your model cells before this cell.")
 
 
-def pushes(model, X_train: pd.DataFrame, X_return: pd.DataFrame) -> pd.DataFrame:
+def pushes(model, X_train: pd.DataFrame, X_return: pd.DataFrame, *, change_label=None) -> pd.DataFrame:
     """How far each feature moved X_return's output from that of a return with average values.
 
     model: a fitted LogisticRegression or DecisionTreeClassifier, or a Pipeline ending in one.
-    X_train: the training rows, the features the model learned from. X_return: one row, the same columns.
+    X_train: the training features. X_return: one row with the same columns in the same order.
+    A pipeline must preserve the feature names and order (for example, a StandardScaler).
+    For a different label encoding, pass the fitted class that means change as change_label.
     """
+    if len(X_return) != 1 or not X_return.columns.equals(X_train.columns):
+        raise ValueError("Supply one return with the training features in the same order.")
     steps = getattr(model, "steps", None)
     estimator = steps[-1][1] if steps else model
-    background = model[:-1].transform(X_train) if steps else X_train
-    row = model[:-1].transform(X_return) if steps else X_return
+    classes = list(estimator.classes_)
+    if change_label is None:
+        change_label = "change" if "change" in classes else 1
+    if len(classes) != 2 or change_label not in classes:
+        raise ValueError("Supply a binary classifier and set change_label to the class that means change.")
+    change_index = classes.index(change_label)
+
+    background, row = X_train, X_return
+    if steps and len(steps) > 1:
+        preprocessing = model[:-1]
+        if (not hasattr(preprocessing, "get_feature_names_out")
+                or list(preprocessing.get_feature_names_out()) != list(X_train.columns)):
+            raise ValueError("For transformed features, call pushes with the final estimator and the "
+                             "transformed training and return DataFrames, labelled with their output features.")
+        background = preprocessing.transform(X_train)
+        row = preprocessing.transform(X_return)
+
     if hasattr(estimator, "coef_"):
+        # Binary logistic coefficients explain classes_[1]; the other class has opposite log-odds.
         values, unit = shap.LinearExplainer(estimator, background).shap_values(row), "log-odds"
+        if change_index == 0:
+            values = -values
     else:
         values, unit = shap.TreeExplainer(estimator, background).shap_values(row), "score"
-    values = values[1] if isinstance(values, list) else values  # the class "change", where SHAP splits by class
-    values = values[..., 1] if getattr(values, "ndim", 2) == 3 else values
+        if isinstance(values, list):
+            values = values[change_index]
+        else:
+            values = values[..., change_index]
     table = pd.DataFrame({"feature": list(X_train.columns), "value": X_return.iloc[0].tolist(),
                           "push": [round(float(v), 3) for v in values[0]]})
     print(f"Pushes in {unit}, largest first. A push is evidence of what moved the score, never a finding.")
