@@ -1,0 +1,22 @@
+{
+  "about": "The planted answer for exercise 3: one question, the top 3 passages for it, nearest first, and an answer the course made up. The answer is not a model's reply. Each passage's text is from IRS Publication 556, Examination of Returns, Appeal Rights, and Claims for Refund (https://www.irs.gov/publications/p556), under the heading its section names, read on 2026-12-07. The same for every learner.",
+  "question": "Where can an examination of a return take place?",
+  "top3": [
+    {
+      "document": "Publication 556",
+      "section": "If Your Return Is Examined",
+      "text": "Some examinations are handled entirely by mail. Examinations not handled by mail can take place in your home, your place of business, an Internal Revenue office, or the office of your authorized representative. If the time, place, or method is not convenient for you, the examiner will try to work out something more suitable. However, the IRS makes the final determination of when, where, and how the examination will take place."
+    },
+    {
+      "document": "Publication 556",
+      "section": "Notice of IRS contact of third parties",
+      "text": "The IRS must give you reasonable notice before contacting other persons about your tax matters. You must be given reasonable notice in advance that, in examining or collecting your tax liability, the IRS may contact third parties such as your neighbors, banks, employers, or employees. The IRS must also give you notice of specific contacts by providing you with a record of persons contacted on both a periodic basis and upon your request."
+    },
+    {
+      "document": "Publication 556",
+      "section": "Repeat examinations",
+      "text": "The IRS tries to avoid repeat examinations of the same items, but sometimes this happens. If your tax return was examined for the same items in either of the 2 previous years and no change was proposed to your tax liability, please contact the IRS as soon as possible to see if the examination should be discontinued."
+    }
+  ],
+  "answer": "- Some examinations are handled entirely by mail. [Publication 556, If Your Return Is Examined]\n- An examination at your place of business takes no more than one day. [Publication 556, If Your Return Is Examined]\n- You can make a sound recording of the examination interview. [Publication 556, Recordings]"
+}
