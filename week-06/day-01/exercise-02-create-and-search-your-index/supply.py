@@ -52,6 +52,15 @@ def shared_words(question: str, passage_text: str) -> list[str]:
     return sorted(words(question) & words(passage_text))
 
 
+def schema_name(schema: str) -> str:
+    """Return your schema without its catalog: course.learner_07 and learner_07 both give learner_07.
+
+    Exercise 1 asks for the schema with its catalog, so a learner may type it either way here.
+    """
+    name = str(schema).strip().strip("'\"`").strip()
+    return name[len("course."):] if name.lower().startswith("course.") else name
+
+
 def table_exists(spark, name: str) -> bool:
     """Return True when the table exists and you can read it."""
     catalog, schema, table = name.split(".")
@@ -90,11 +99,14 @@ def passages_table(spark, schema: str) -> str:
 
     Args:
         spark: the notebook's Spark session.
-        schema: your schema in the course catalog, such as learner_07.
+        schema: your schema in the course catalog, such as learner_07 (course.learner_07 is read the same way).
 
     Returns:
         Lines that name your table, its number of rows and the document you split.
     """
+    schema = schema_name(schema)
+    if not re.fullmatch(r"learner_\w+", schema, re.I) or schema.lower() == "learner_nn":
+        return "Type your own schema, such as learner_07, in place of learner_NN. Then run cell 1 again."
     name = f"course.{schema}.passages"
     made = False
     if not table_exists(spark, name):

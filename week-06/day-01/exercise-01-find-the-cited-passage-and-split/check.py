@@ -121,7 +121,10 @@ def in_notebook(g: dict) -> str:
     course = spark.table(COURSE_TABLE)
     rows_found = [course.where((F.col("document") == typed[f"document_{n}"].strip()) &
                                (F.col("section") == typed[f"section_{n}"].strip())).count() for n in (1, 2)]
-    table = str(g.get("schema", "")).strip() + ".passages"
+    schema = str(g.get("schema", "")).strip().strip("'\"`").strip()
+    if schema and not schema.lower().startswith("course."):  # learner_07 is read as course.learner_07, as cell 5 saves it
+        schema = "course." + schema
+    table = schema + ".passages"
     try:
         mine = spark.table(table.strip()).where(F.col("document") == DOCUMENT_NAME)
         saved = {"mine": mine.count(), "course": course.count(), "total": spark.table(table.strip()).count(),

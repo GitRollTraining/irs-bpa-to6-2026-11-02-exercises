@@ -37,6 +37,12 @@ def place(cites: str) -> str:
     return plain(cites).replace(" ,", ",")
 
 
+def returned(cites: str, top3: set[str]) -> bool:
+    """Return True when every passage a claim cites is in the top 3. A claim that cites two passages,
+    "document, section; document, section", is not returned when either one is not."""
+    return all(place(c) in top3 for c in cites.split(";"))
+
+
 def left(f: dict) -> list[str]:
     """Return what is left: one line for each thing that is not yet right.
 
@@ -65,7 +71,7 @@ def left(f: dict) -> list[str]:
             elif claim["cites"] == "none" and mark == "found":
                 out.append(f"In cell 4, claim {n} cites no passage, so no passage says it. Read the table again. "
                            "Step 4.")
-            elif claim["cites"] != "none" and (place(claim["cites"]) in top3) != (mark != "not returned"):
+            elif claim["cites"] != "none" and returned(claim["cites"], top3) != (mark != "not returned"):
                 out.append(f"In cell 4, check mark {n} against cell 2's top 3: is the passage that claim {n} "
                            "cites among them? Read the table again. Step 4.")
     record = grounded.planted()

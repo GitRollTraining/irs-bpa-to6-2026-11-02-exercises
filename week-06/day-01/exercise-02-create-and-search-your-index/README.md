@@ -203,7 +203,7 @@ Why: nearest is not always right. You read each passage against its question.
 1. In cell 7, type the place, 1, 2 or 3, of the passage that answers each question. If none of the three answers it, type `none`.
 2. Run cell 7.
 
-Questions 1 and 2 need a place. If their passage is not in the top 3, ask in other words in cell 4 or 5. Question 3 may be `none`.
+Questions 1 and 2 need the place of a passage of the IRS audits page, the document you split: its line names `IRS audits page` after its place. A passage of another document may answer them too, but name the IRS audits page's. If none of its passages is in the top 3, ask in other words in cell 4 or 5. Question 3 may be `none`.
 
 Notebook cell 7:
 

@@ -125,7 +125,7 @@ Why: a cited answer is not always a supported one. You check each claim in the p
 |---|---|---|
 | `found` | The cited passage says the claim. | You read the claim in the passage itself. |
 | `not found` | The cited passage is in the top 3, but it does not say the claim. Or the claim ends with `[none]`. | You check what the passage says, not whether the claim is true. "So you don't fill gaps with what you know about IRS procedure. If the passage doesn't say it, the claim is not found." |
-| `not returned` | The cited document and section are not in the top 3. | The model was not shown that passage. "You catch it by looking for the cited document and section among the three passages the search returned." |
+| `not returned` | The cited document and section are not in the top 3. For a claim that cites two passages, one of them is not. | The model was not shown that passage. "You catch it by looking for the cited document and section among the three passages the search returned." |
 
 3. Type each mark between a pair of quotes, in lower case, as the table spells it.
 4. Put a comma between two pairs of quotes. For three claims, cell 4 holds three pairs: `["found", "found", "not found"]`.

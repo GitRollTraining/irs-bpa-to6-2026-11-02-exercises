@@ -186,32 +186,52 @@ def ask(prompt: str, question: str, model: str, saved: bool = True) -> str:
         return record["answer"]
 
 
-CITATION = re.compile(r"\[([^\[\]]+)\]\s*\.?\s*$")
+BRACKET = re.compile(r"\[([^\[\]]+)\]")  # a citation in square brackets, anywhere in a claim
+BULLET = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+")  # the start of a claim's line: "- ", "* ", "1. "
+
+
+def _citation(cite: str, passages: list[dict[str, str]] | None) -> str:
+    """Return one citation as "document, section": [Passage 2] becomes that passage's, and a dash or colon
+    between the document and the section becomes a comma."""
+    cite = re.sub(r"\s*[–—]\s*|\s+-\s+|\s*:\s+", ", ", cite.strip())
+    number = re.fullmatch(r"(?i)passage\s*(\d)", cite)
+    if number and passages and 0 < int(number.group(1)) <= len(passages):
+        p = passages[int(number.group(1)) - 1]
+        return f"{p['document']}, {p['section']}"
+    return cite
 
 
 def claims(answer: str, passages: list[dict[str, str]] | None = None) -> list[dict[str, str]]:
-    """Split an answer into its claims: one claim per line, with the passage the line cites.
+    """Split an answer into its claims, each with the passages it cites.
+
+    The prompt asks for one claim per line, each line starting with "- ". So when the answer has such
+    lines, only they start claims: a line before the first one (such as "Based on the passages:") is not
+    a claim, and a line with no "- " goes on with the claim before it while that claim has no citation
+    yet. An answer with no such lines has one claim per line.
 
     Args:
         answer: the answer's text.
         passages: the top 3, to read a citation such as [Passage 2] as that passage's document and section.
 
     Returns:
-        One dictionary per claim: its text, and "cites", the document and section it names
-        ("none" when the line names none).
+        One dictionary per claim: its text, and "cites": the document and section it names, two or more
+        joined by "; ", or "none" when it names none.
     """
+    lines = [line for line in answer.splitlines() if line.strip()]
+    listed = any(BULLET.match(line) for line in lines)
+    pieces: list[str] = []
+    for line in lines:
+        if not listed or BULLET.match(line):
+            pieces.append(BULLET.sub("", line, count=1).strip())
+        elif pieces and not BRACKET.search(pieces[-1]):  # the claim before it goes on over two lines
+            pieces[-1] += " " + line.strip()
+        elif pieces:  # a line after a cited claim: a claim of its own
+            pieces.append(line.strip())
     out = []
-    for line in answer.splitlines():
-        line = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line).strip()
-        if not line:
-            continue
-        found = CITATION.search(line)
-        cites = found.group(1).strip() if found else "none"
-        number = re.fullmatch(r"(?i)passage\s*(\d)", cites)
-        if number and passages and 0 < int(number.group(1)) <= len(passages):
-            p = passages[int(number.group(1)) - 1]
-            cites = f"{p['document']}, {p['section']}"
-        out.append({"text": CITATION.sub("", line).strip(), "cites": cites})
+    for piece in pieces:
+        cites = [_citation(c, passages) for b in BRACKET.findall(piece) for c in b.split(";") if c.strip()]
+        text = re.sub(r"\s+(?=[.,;:])", "", " ".join(BRACKET.sub("", piece).split())).strip()
+        out.append({"text": text, "cites": "; ".join(dict.fromkeys(cites)) or "none"})
     return out
 
 

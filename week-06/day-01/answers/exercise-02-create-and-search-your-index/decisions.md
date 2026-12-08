@@ -10,6 +10,7 @@ The exercise does not need exercise 1. Cell 1 (`supply.passages_table`) uses the
 
 - **The answer.** `schema = "learner_07"`, with the learner's own number. Cell 1 prints the table's name and row count, `The document you split: IRS audits page.`, and the course's documents.
 - **Reason.** Every name of the exercise is in the learner's schema (the week plan's `names`: `course.learner_NN.passages`, `course.learner_NN.passages_index`).
+- **What else the check accepts.** `course.learner_07`, the form exercise 1 asks for: `supply.schema_name` drops the catalog, in cell 1 and in the check. `learner_NN` or `course.learner_NN` gets the line to type one's own number, not an error.
 
 ## 2. Cell 2: the index cell
 
@@ -30,6 +31,7 @@ The exercise does not need exercise 1. Cell 1 (`supply.passages_table`) uses the
 - **Reason, question 2.** "synonyms or paraphrases that consist of completely different tokens may still be mapped to vectors close to each other" (the day's curated file, line 200, § Search by meaning for the nearest passages; deck slides 27 and 33).
 - **Reason, question 3 and cell 7.** "The nearest passage isn't always the right one, and reading it against the question is the habit the day builds." (same section, line 210; deck slide 34) The search returns 3 passages even when none answers, so question 3 may be `none`.
 - **What the check accepts.** Questions 1 and 2: a place 1 to 3 whose passage is from a document the course's table does not hold (the document the learner split); `none` gives a line asking for the question in other words. Question 2's passage must also share no word with it, as `supply.shared_words` counts words, the rule step 5 states: whole words in lower case, the small words in `supply.SMALL_WORDS` and one-letter words left out, a final s dropped (`returns` matches `return`). Question 3: any place, or `none`. The three questions must differ. `i_predict` must be `yes` or `no`, not judged; it is kept when question 2 is reworded, and the debrief's first question asks why.
+- **Step 7 names the document.** The course's table holds Publication 556, whose passages on agreeing, disagreeing and appeals may answer questions 1 and 2 as well and may rank above the IRS audits page. Step 7 says to name the IRS audits page's passage, which the check requires.
 - **No score.** The search function returns no score. The order is what the learner reads.
 - **A search before the index is ready.** The cell prints that the index is not ready and to run cell 3 again, and searches nothing.
 
@@ -53,3 +55,9 @@ The exercise does not need exercise 1. Cell 1 (`supply.passages_table`) uses the
 - **Not in Databricks.** This run made no index, table or call to the workspace (trainer gap 2).
 - **On the author's computer, 2026-12-07 (UTC):** `commands.sh` printed `Not yet: 8 left.` on the starting values and the `Done:` line on `values.json`, from a fresh copy too. After the cold read's fixes: `none` for question 1 or 2 gives `Not yet: 1 left.` with a line to ask again in other words; `none` and `2` for question 3 both pass. The three top-3 lists in `values.json` (cells 4 to 6) are written by hand from the IRS audits page as `supply.by_sections()` splits it. They stand for a run, they are not one. Offline variants each gave `Not yet: 1 left.`: question 2 sharing `irs, manager` with its passage; questions 1 and 2 naming a passage of a course document; question 3 the same as question 1 in capitals; the index not ready; `i_predict` empty; the index without every column; an empty place for question 3. Loose forms (`'none'`, a name in capitals with spaces) passed.
 - **Also on the author's computer:** every code cell of both notebooks parsed as Python (the `%pip` cell aside); `supply.by_sections()` gave the page's three sections, and `supply.show()` printed each top 3 as the step describes.
+
+## Changes after the review, 2026-12-08
+
+- Cell 1 and the check accept `course.learner_07`, the form exercise 1 asks for. Before, cell 1 stopped with `ValueError: too many values to unpack` and the check asked for `course.course.learner_07.passages`.
+- Step 7 says that questions 1 and 2 need the IRS audits page's passage, as the check already required.
+- `commands.sh` still prints `Not yet: 8 left.` and `Done:`; both schema forms, and `course.learner_NN`, were tested offline.

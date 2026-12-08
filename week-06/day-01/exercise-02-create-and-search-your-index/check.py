@@ -41,7 +41,7 @@ def left(f: dict) -> list[str]:
         One line per problem; an empty list when the exercise is done.
     """
     out = []
-    schema = str(f["schema"]).strip()
+    schema = supply.schema_name(f["schema"])  # course.learner_07, as exercise 1 asks for it, is read as learner_07
     if not schema or schema.lower() == "learner_nn":
         out.append("In cell 1, type your schema in place of learner_NN, then run cell 1 again. Step 1.")
         schema = "learner_NN"

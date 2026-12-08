@@ -68,13 +68,22 @@ def split(document: str, rule: str, name: str, access_label: str) -> list[dict[s
              "access_label": access_label} for n, (section_name, text) in enumerate(pieces, 1)]
 
 
+def full_schema(schema: str) -> str:
+    """Return the learner's schema with its catalog: learner_07 and course.learner_07 both give course.learner_07.
+
+    Exercise 2 asks for the schema without its catalog, so a learner may type it either way here.
+    """
+    name = str(schema).strip().strip("'\"`").strip()
+    return name if name.lower().startswith("course.") else "course." + name
+
+
 def save(schema: str, passages: list[dict[str, str]]) -> str:
     """Save the course's passages and these passages as the table passages in the schema.
 
     The table gets its change data feed, so that an index built from it follows its changes.
 
     Args:
-        schema: the learner's schema, such as course.learner_07.
+        schema: the learner's schema, such as course.learner_07 (learner_07 is read the same way).
         passages: the passages that split() made.
 
     Returns:
@@ -83,6 +92,7 @@ def save(schema: str, passages: list[dict[str, str]]) -> str:
     from pyspark.sql import SparkSession
 
     spark = SparkSession.getActiveSession()
+    schema = full_schema(schema)
     table = f"{schema}.passages"
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS {schema}")
     course = spark.table("course.procedures.passages")
