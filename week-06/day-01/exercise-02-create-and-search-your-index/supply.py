@@ -8,8 +8,8 @@ the table's change data feed, which an index needs. It never changes a row of yo
 """
 import re
 
-SEARCH_ENDPOINT = "course-ai-search"  # set by the course: the class's search endpoint (trainer gap 1)
-EMBEDDING_MODEL = "databricks-qwen3-embedding-0-6b"  # set by the course: the workspace's embedding model (trainer gap 1)
+SEARCH_ENDPOINT = "course-ai-search"  # the class's search endpoint (/Shared/to6-trainer/week-06/README.md)
+EMBEDDING_MODEL = "databricks-qwen3-embedding-0-6b"  # the workspace's embedding model, as the trainer's index uses
 COURSE_PASSAGES = "course.procedures.passages"  # the course's passages table
 SHORT_DOCUMENT = "irs-audits-page.md"  # the short document, beside this notebook
 SHORT_NAME, SHORT_LABEL = "IRS audits page", "public"  # its name and access label, as exercise 1 gives them
@@ -138,11 +138,20 @@ def split_documents(spark, table: str) -> set[str]:
     return mine - course_documents(spark)
 
 
-def client():
-    """Return the AI Search client of the workspace."""
-    from databricks.ai_search.client import AISearchClient
+_CLIENT = None
 
-    return AISearchClient()
+
+def client():
+    """Return the AI Search client of the workspace, made once.
+
+    disable_notice=True keeps the client from printing its note about the notebook's sign-in on every call.
+    """
+    global _CLIENT
+    if _CLIENT is None:
+        from databricks.ai_search.client import AISearchClient
+
+        _CLIENT = AISearchClient(disable_notice=True)
+    return _CLIENT
 
 
 def index_facts(index_name: str) -> dict:
@@ -165,7 +174,7 @@ def index_facts(index_name: str) -> dict:
     if ready:
         try:  # a search that asks for every column works only when the index holds every column
             client().get_index(index_name=index_name).similarity_search(
-                query_text="test", columns=COLUMNS, num_results=1)
+                query_text="test", columns=COLUMNS, num_results=1, disable_notice=True)
             columns = list(COLUMNS)
         except Exception:
             columns = []
@@ -184,7 +193,7 @@ def search(question: str, index_name: str) -> list[dict]:
         access_label. No score is returned: the order is what you read.
     """
     found = client().get_index(index_name=index_name).similarity_search(
-        query_text=question, columns=COLUMNS, num_results=TOP)
+        query_text=question, columns=COLUMNS, num_results=TOP, disable_notice=True)
     names = [c["name"] for c in found["manifest"]["columns"]]
     return [{k: v for k, v in zip(names, row) if k in COLUMNS} for row in found["result"].get("data_array", [])]
 

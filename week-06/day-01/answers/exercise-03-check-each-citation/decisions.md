@@ -13,7 +13,8 @@ The day plan's Start from named the learner's own index from exercise 2. An exer
 
 ## 2. Cell 3: the answer
 
-- **The kept run.** The course's saved answer in `saved_answers.json` (no Databricks run yet, see Where it ran): two claims, both citing `[Publication 556, Repeat examinations]`.
+- **The kept run.** The course's saved answer in `saved_answers.json`: two claims, both citing `[Publication 556, Repeat examinations]`. Its top 3 is what `course.trainer.passages_index` returned for the step 2 question on 2026-12-08: Repeat examinations, The Examination, Examination of Returns.
+- **A live run.** On 2026-12-08, `databricks-gpt-6-luna` gave one claim for the step 2 question in each of five runs, every one citing Repeat examinations and said by it: one mark, `found`. So the answer copy's two marks (for the saved answer) print `Not yet` on a live run, and a learner on the given question rarely has a `not found` claim of their own; the planted answer's claim 2 is the `not found` that debrief question 1 can turn to.
 
 ## 3. Cell 4: the marks for the learner's own answer
 
@@ -62,3 +63,7 @@ Each "cannot tell" and guess of the cold read was fixed in the exercise's text: 
 ## Changes after the review, 2026-12-08
 
 `grounded.claims()` read every line as a claim and only a citation at a line's end, so a preamble line, a claim wrapped over two lines, a mid-line citation, two passages in one bracket or a dash in place of the comma each made the check ask for a mark against the step 4 table. It now follows the rules under cell 4 above; the check reads a claim with two citations as returned only when both are in the top 3, and the table's `not returned` row says so. Tested offline on 13 answer shapes, the saved answer and the planted answer; `commands.sh` still prints `Not yet: 6 left.` and `Done:`.
+
+## Run in Databricks, 2026-12-08
+
+In the class workspace on serverless, on the week 6 setup made that day by `/Shared/to6-trainer/week-06/build_passages_and_index` (`course.procedures.passages`, 106 passages of Publication 556; the endpoint `course-ai-search`; `course.trainer.passages_index`), as an administrator. Cells 1 to 8 ran: cell 2 searched `course.trainer.passages_index`, cell 3 got one claim from `databricks-gpt-6-luna` (see § 2), cell 5 printed the planted answer, and cell 7 printed `Not yet: 1 left.` only for the mark count (the kept two marks, one claim). Changed after that run: the planted question was "Where can an examination of a return take place?", whose real top 3 (Transfers to another area, Examination of Returns, Introduction) did not hold the passage its claims cite. It is now "Can an examination be handled by mail, or where else can it take place?", whose real top 3, kept in `planted.json` with each passage's full text, is If Your Return Is Examined, Transfers to another area, Examination of Returns: claim 1 found, claim 2 not found, claim 3 (Recordings) not returned, as before. `saved_answers.json` keeps the real top 3 of step 2's question. This closes trainer gaps 1 and 2 except the run as an account in the learners' group.

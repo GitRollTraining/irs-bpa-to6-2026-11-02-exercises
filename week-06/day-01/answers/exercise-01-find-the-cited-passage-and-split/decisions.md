@@ -52,3 +52,7 @@ Not checked. The instruction in `finished_system.py` tells the model to say that
 ## Changes after the review, 2026-12-08
 
 A learner may type the schema in cell 5 as `learner_07`, the form exercise 2 asks for: before, it was saved in the workspace's default catalog and the check said to type a number in place of NN. `save()` and the check now read it as `course.learner_07`. `commands.sh` still prints `Not yet: 5 left.` and `Done:`; the two forms were tested offline.
+
+## Run in Databricks, 2026-12-08
+
+In the class workspace on serverless, on the week 6 setup made that day by `/Shared/to6-trainer/week-06/build_passages_and_index` (`course.procedures.passages`, 106 passages of Publication 556; the endpoint `course-ai-search`; `course.trainer.passages_index`), as an administrator, with the schema `learner_w6verify` in place of `learner_07`. Cell 1 got both answers from `databricks-gpt-6-luna`, citing Repeat examinations and Examination selection criteria; cell 2 found both rows; cell 5 saved 109 rows (106 and 3); cell 6 printed `Done:`. This closes trainer gaps 1 and 2 except the run as an account in the learners' group.
