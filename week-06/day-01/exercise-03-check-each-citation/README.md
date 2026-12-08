@@ -245,7 +245,7 @@ print(grounded.ask(grounded.loose_prompt(QUESTION, top3), QUESTION, MODEL, saved
 ### Afterwards, together
 
 1. Why did a claim you marked not found still read as true?
-2. Why can only the top 3, not the answer's wording, show the planted citation?
+2. Why must you check the planted citation against the top 3, not the answer's wording?
 3. Why check a claim that cites a real passage?
 
 The answer, after you try: [`answers/exercise-03-check-each-citation`](https://github.com/GitRollTraining/irs-bpa-to6-2026-11-02-exercises/tree/main/week-06/day-01/answers/exercise-03-check-each-citation).

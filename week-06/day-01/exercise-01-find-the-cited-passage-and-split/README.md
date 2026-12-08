@@ -102,7 +102,7 @@ print(finished_system.show_passages([(document_1, section_1), (document_2, secti
 
 Why: a citation can name a section only if the passage keeps its section.
 
-1. Run cell 3. It shows each block of `irs-audits-page.md` (text between blank lines) and its kind.
+1. Run cell 3. It shows each piece of `irs-audits-page.md` (text between blank lines) and its kind.
 2. Choose your rule: `sections` or `paragraphs`.
 3. In cell 4, type your rule between the quotes of `rule`.
 4. Predict: how many passages will your rule make from this document? Count cell 3's lines that start with `Section heading`, or with `Paragraph`.
@@ -114,7 +114,7 @@ You should see the number of passages your rule made beside your prediction, the
 Notebook cell 3:
 
 ```python
-# 3. Show the first words of each block of the IRS audits page, with its kind. You do not need to change this cell.
+# 3. Show the first words of each piece of the IRS audits page, with its kind. You do not need to change this cell.
 import split_document
 
 document = open(os.path.join(folder, "irs-audits-page.md"), encoding="utf-8").read()

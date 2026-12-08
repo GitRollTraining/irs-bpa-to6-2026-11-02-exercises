@@ -41,7 +41,7 @@ Not checked. A good comparison names a claim of the second answer that cites not
 ## Debrief
 
 1. Why did a claim you marked not found still read as true? (Listen for: it is true of IRS procedure, or close to the passage's words, but the passage does not say it.)
-2. Why can only the top 3, not the answer's wording, show the planted citation? (Listen for: the top 3 is the only record of what the model was shown; a fabricated citation reads like a real one.)
+2. Why must you check the planted citation against the top 3, not the answer's wording? (Listen for: the top 3 is the only record of what the model was shown; a fabricated citation reads like a real one.)
 3. Why check a claim that cites a real passage? (Listen for: a real passage can still not say the claim, as planted claim 2 shows.)
 
 ## Trainer gaps
