@@ -496,7 +496,10 @@ def fix(settings: dict, part: object) -> dict:
     model is the course's own and nothing changes. A fix to the wrong part changes nothing the fault
     touches, so the numbers stay where they were.
     """
-    named = str(part or "").strip().strip("'\"").lower()
+    if part is None:
+        raise ValueError("Type the part in place of None, in quotes: data, search, prompt or model. "
+                         "Then run this cell again.")
+    named = str(part).strip().strip("'\"").lower()
     out = dict(settings)
     if named == "data":
         out["synced"] = True
