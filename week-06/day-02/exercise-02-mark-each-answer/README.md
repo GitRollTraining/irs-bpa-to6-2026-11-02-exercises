@@ -2,7 +2,7 @@
 
 **Goal:** After this exercise, you can mark an answer right and supported or not, and say whether a wrong one came from the search or the answer.
 
-**Scenario:** The course saved five answers to questions of the evaluation set. Each answer cites a passage. You mark each one as an examiner needs it marked, then find why one wrong answer is wrong.
+**Scenario:** The course saved seven answers to questions of the evaluation set. Each answer cites a passage. You mark the first five as an examiner needs them marked, then find why one wrong answer is wrong. Answers 6 and 7 are for the optional part.
 
 **(we do):** you do on five answers what the trainer just showed on two.
 
@@ -25,7 +25,7 @@
 
 **What you have:**
 
-- The saved answers, in the table `course.procedures.saved_answers`, and the course's copy, `saved_answers.json`, beside this notebook. The course wrote the answers. The passages are the text of IRS Publication 556.
+- The seven saved answers, in the table `course.procedures.saved_answers`, and the course's copy, `saved_answers.json`, beside this notebook. You mark answers 1 to 5. Answers 6 and 7 are for the optional part. The course wrote the answers. The passages are the text of IRS Publication 556.
 - `marking.py` and `check.py`, given code that you do not need to read.
 
 **Start from:** this notebook, pulled today, as the course gives it, attached to the compute the trainer names in the **Connect** menu at the top right. No earlier exercise is needed. To start again, copy cells 2, 3 and 4 from `README.md` beside this notebook.
@@ -46,7 +46,7 @@ Why: every learner marks the same five answers, so the room can compare marks.
 
 1. Run cell 1.
 
-You should see a line that names `course.procedures.saved_answers` or `saved_answers.json`. Under it are the five questions, numbered 1 to 5.
+You should see a line that names `course.procedures.saved_answers` or `saved_answers.json`. Under it are the questions of the five answers you mark, numbered 1 to 5.
 
 Notebook cell 1:
 
