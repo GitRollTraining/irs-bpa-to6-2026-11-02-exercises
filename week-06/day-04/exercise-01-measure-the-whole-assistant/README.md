@@ -18,7 +18,7 @@
 
 **What you need to know first:**
 
-- The assistant is the one you built Monday to Wednesday: it searches the index for the top 3 passages, puts them in the grounded prompt with the clause and the passages marked as data, and asks the model. The course gives a working copy of it in `lab.py`, so you need none of your own work.
+- The assistant is the course's copy of this week's assistant: it searches the index for the top 3 passages, puts them in the grounded prompt with the clause and the passages marked as data, and asks the model. The course gives a working copy of it in `lab.py`, so you need none of your own work.
 - The three numbers:
 
 | Number | What it counts | Which part it tests |
@@ -80,9 +80,9 @@ print(f"Questions: {len(QUESTIONS)}, of which {sum(not lab.answerable(q) for q i
 
 ### Step 2. Type your two questions
 
-Why: the course's questions show how the assistant does on questions the course chose. Yours show how it does on an examiner's own wording. On Tuesday you wrote two, each with the section of Publication 556 that answers it.
+Why: the course's questions show how the assistant does on questions the course chose. Yours show how it does on an examiner's own wording. Add two questions of your own, each with the section of Publication 556 that answers it.
 
-1. In cell 2, type your two questions from Tuesday in place of `None`, in quotes. If you do not have them, write two now about examinations.
+1. In cell 2, type two questions of your own in place of `None`, in quotes. If you do not have them, write two now about examinations.
 2. Type each one's expected section, the section name exactly as the passages print it, such as `"Recordings"`.
 3. Run cell 2.
 
