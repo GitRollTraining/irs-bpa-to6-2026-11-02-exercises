@@ -8,7 +8,7 @@ the table's change data feed, which an index needs. It never changes a row of yo
 """
 import re
 
-SEARCH_ENDPOINT = "course-ai-search"  # the class's search endpoint (/Shared/to6-trainer/week-06/README.md)
+SEARCH_ENDPOINT = "course-ai-search"  # the class's search endpoint (/to6-trainer/week-06/README.md in the workspace)
 EMBEDDING_MODEL = "databricks-qwen3-embedding-0-6b"  # the workspace's embedding model, as the trainer's index uses
 COURSE_PASSAGES = "course.procedures.passages"  # the course's passages table
 SHORT_DOCUMENT = "irs-audits-page.md"  # the short document, beside this notebook
