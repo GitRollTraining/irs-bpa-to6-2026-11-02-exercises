@@ -20,6 +20,8 @@ import lab  # noqa: E402
 
 RIGHT, NOT = "right and supported", "not"
 SAID = {"right and supported": RIGHT, "not": NOT}  # the week marks right AND supported; one alone is not a mark
+# The sections the course's saved copy holds: only those its own questions retrieved, not every section
+# of the index. sections() adds the ones a live measure returned, so a learner's own section counts too.
 SECTIONS = {p["section"] for book in lab.saved()["top"].values() for ranked in book.values() for p in ranked}
 START = {"own": [{"question": None, "expected_section": None}, {"question": None, "expected_section": None}],
          "result": None, "marks": {n: None for n in lab.marked()}, "search_part": [], "answer_part": [],
@@ -56,6 +58,12 @@ def lab_twin(question: object) -> int | None:
         if lab.words(q["question"]) == typed:
             return q["question_id"]
     return None
+
+
+def sections( result: dict | None ) -> set[str]:
+    """Return the section names the check accepts: the saved copy's, and each one a measure returned."""
+    seen = { p.get( "section" ) for r in ( result or {} ).get( "rows", [] ) for p in r.get( "top", [] ) }
+    return SECTIONS | { s for s in seen if s }
 
 
 def measured_own(result: dict) -> list[tuple]:
@@ -99,6 +107,7 @@ def left(f: dict) -> list[str]:
     """Return what is left: one line for each thing that is not yet right."""
     out = []
     own = f.get("own") or []
+    known = sections( f.get( "result" ) )
     if not isinstance(own, (list, tuple)) or len(own) != 2:
         out.append("In cell 2, MY_QUESTIONS holds two questions, each with its expected section. Step 2.")
     else:
@@ -111,7 +120,7 @@ def left(f: dict) -> list[str]:
             elif not str(row.get("expected_section") or "").strip():
                 out.append(f"In cell 2, type the expected section of question {n}: the section of Publication 556 "
                            "that holds its answer. Step 2.")
-            elif row.get("expected_section") not in SECTIONS and plain(row["expected_section"]) not in {plain(s) for s in SECTIONS}:
+            elif row.get( "expected_section" ) not in known and plain( row["expected_section"] ) not in { plain( s ) for s in known }:
                 out.append(f"In cell 2, `{row['expected_section']}` is not a section of Publication 556 as the index "
                            f"holds it. Copy the section's name from a passage the measure printed. Step 2.")
     result = f.get("result")
